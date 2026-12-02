@@ -1,178 +1,169 @@
-/* Kara Kutu — Kaza Kırım Masası dosyaları (2/2). Biçim için cases-1.js başlığına bakın. */
+/* Kara Kutu — Kaza Kırım Masası dosyaları (2/4). Biçim için cases-1.js başlığına bakın. */
 (window.KK_CASES = window.KK_CASES || []).push(
   {
-    id: 'c09', era: '2000\'ler', title: 'Gecenin İçinde İki Ses', outcome: 'fatal',
-    aircraft: 'Bir yolcu uçağı ve bir kargo uçağı', phase: 'Seyir',
-    brief: 'Gece, Avrupa\'nın yoğun bir hava sahası. Okul gezisine giden çocukları taşıyan bir yolcu uçağı ile bir kargo uçağı aynı irtifada, birbirine dik rotalarda ilerliyor. Kontrol merkezinde o saatte tek bir kontrolör iki ayrı ekranı birden izliyor.',
+    id: 'c05', era: '1980\'ler', title: 'Dört Motorun Sessizliği', outcome: 'survived',
+    aircraft: 'Dört motorlu geniş gövdeli "jumbo" jet', phase: 'Seyir',
+    prologue: 'Gece, Hint Okyanusu\'nun üzerinde, yıldızlı ve sakin bir gökyüzü. Uzun bir yolculuğun bir ayağını uçan dev bir jet, 37.000 feet\'te ilerliyor. Hava radarı tertemiz. Kaptan kısa bir süre için kokpitten çıkmışken çağrılıyor: ön camlarda mavi ve beyaz kıvılcımlar dans ediyor. Kabine ince bir duman, burnu yakan bir koku yayılıyor. Pencere kenarındaki yolcular motorların içinin parladığını görüyor. Sonra kokpitte bir ses yükseliyor: motorlardan biri durdu. Bir dakika sonra bir diğeri. Sonra hepsi.',
     clues: [
-      { k: 'atc', t: 'Kontrol merkezinin durumu', x: 'Kontrolörün meslektaşı moladaydı. Ana telefon hatları ve kısa vadeli çatışma uyarı sisteminin bir kısmı bakım nedeniyle devre dışıydı. Kontrolör aynı anda başka bir frekansta geciken bir uçakla da ilgileniyordu.' },
-      { k: 'cvr', t: 'Yolcu uçağının kokpit kaydı (özet)', l: [['TCAS', '"CLIMB, CLIMB" (Tırman!)'], ['KONTROLÖR', 'Acele alçalmalarını, kesişen trafik olduğunu söyler.'], ['YARDIMCI PİLOT', 'Sistemin tırman dediğini hatırlatır.'], ['', 'Ekip kontrolöre uyarak alçalmaya devam eder.']] },
-      { k: 'radar', t: 'Kargo uçağının kaydı', x: 'Kargo uçağının çarpışma önleme sistemi "alçal" dedi. Ekip tavsiyeye hemen uydu ve bunu kontrolöre bildirmeye çalıştı, ancak frekans meşguldü.' },
-      { k: 'belge', t: 'Eğitim belgeleri', x: 'Yolcu uçağı ekibinin ülkesindeki bazı eğitim materyalleri, çarpışma önleme sistemi ile kontrolör çeliştiğinde kontrolöre öncelik verilebileceğini ima ediyordu.' },
-      { k: 'hava', t: 'Meteoroloji', x: 'Gece açık ve sakin; türbülans ya da fırtına bildirimi yok.' }
+      { k: 'tanik', t: 'Yolcu ifadeleri', x: 'Yolcular motorların ön tarafında ışıklı halkalar ve kanatların üzerinde gezinen parıltılar gördü. Kabinde ince bir duman tabakası ve kükürde benzeyen bir koku vardı.' },
+      { k: 'cvr', t: 'Kaptanın kabin anonsu', l: [['KAPTAN (anons)', 'Bayanlar baylar, kaptanınız konuşuyor. Küçük bir sorunumuz var: dört motorun dördü de durdu.'], ['KAPTAN (anons)', 'Onları yeniden çalıştırmak için elimizden geleni yapıyoruz. Umarım çok endişelenmiyorsunuzdur.']] },
+      { k: 'hava', t: 'Meteoroloji', x: 'Bölge için fırtına bildirimi yok; kokpitteki hava radarı temiz. Uydu kayıtları o akşam rotanın rüzgâr üstü tarafında çok yükseğe çıkan bir bulut sütunu gösteriyor. O saatte bu görüntülere bakan kimse yoktu.' },
+      { k: 'fdr', t: 'Motor ve irtifa verisi', x: 'Dört motorun itkisi birkaç dakika içinde sıfırlanıyor. Uçak uzun bir süzülüşle binlerce metre alçalıyor; çok daha alçakta motorlar birer birer yeniden çalışıyor. Bu arada kabin basıncı düşüyor ve oksijen maskeleri iniyor.', v: { t: 'fdr', series: [{ n: 'Motor itkisi', c: 'amber', p: [[0, .85], [.2, .85], [.26, .02], [.6, .02], [.66, .55], [1, .6]] }, { n: 'İrtifa', c: 'cyan', p: [[0, .9], [.26, .9], [.62, .38], [1, .4]] }], marks: [[.24, 'Motorlar durur'], [.63, 'Yeniden çalışır']] } },
+      { k: 'enkaz', t: 'Uçak ve motor incelemesi', x: 'Motorların sıcak bölümlerinde erimiş ve camlaşmış, ince bir toz tabakası bulundu. Kokpit camları kumlanmış gibi matlaşmıştı. Yakıtta su ya da kirlilik yoktu.' }
     ],
-    causes: ['Çarpışma önleme sistemi (TCAS) ile kontrolör talimatının çelişmesi ve ekibin kontrolöre uyması', 'Bir uçağın transponderinin kapalı olması', 'İki uçağın yanlış altimetre ayarıyla uçması', 'Kargo uçağının izinsiz irtifa değiştirmesi'],
-    chain: ['Gece tek kontrolör iki sektörü izler, bazı sistemler kapalıdır', 'İki uçak aynı irtifada kesişen rotalara girer', 'Kontrolör çatışmayı geç fark edip "alçal" der', 'TCAS "tırman" der, ekip kontrolöre uyar', 'İki uçak birlikte alçalır ve çarpışır'],
-    ident: ['Überlingen çarpışması (2002)', 'Charkhi Dadri çarpışması (1996)', 'Gol 1907 (2006)', 'Grand Canyon çarpışması (1956)'],
+    key: [4, 2],
+    cause: [
+      ['Radarda görünmeyen bir kül bulutunun motorların sıcak bölümünde erimesi', 'Motorlarda camlaşmış toz bulundu; külden çıkınca motorlar yeniden çalıştı.'],
+      ['Yoğun buz kristallerinin dört motorun girişinde birikip alevi söndürmesi', 'Ortamda fırtına yoktu; motorlarda buz değil, camlaşmış toz vardı.'],
+      ['Yakıta karışan suyun dört motoru aynı anda durdurması', 'Yakıt temizdi. Ortak sebep yakıt olsaydı motorlar alçalınca da çalışmazdı.'],
+      ['Elektriksel bir arızanın motorların yakıt kontrolünü kesmesi', 'Bu kuşağın motorları mekanik kumandalıydı; kabin camlarındaki kıvılcımlar elektrik arızası değil, doğal bir parıltıydı.']
+    ],
+    factors: [
+      ['Kül bulutlarının hava radarında görünmemesi', 1, 'Kuru kül, radarın gördüğü su damlacıklarını içermez.'],
+      ['Volkanik kül için bir uyarı ve raporlama sisteminin olmaması', 1, 'O dönemde kül bulutlarını izleyip pilotlara bildiren bir düzen yoktu.'],
+      ['Gece uçuşu nedeniyle bulutun gözle seçilememesi', 1, 'Karanlıkta kül bulutu sıradan bir pus gibi görünmezdi bile.'],
+      ['Ekibin motorları yeniden çalıştırma prosedürünü bilmemesi', 0, 'Ekip prosedürü defalarca uyguladı; motorlar külden çıkınca çalıştı.'],
+      ['Kabin basıncının kaybedilmesinin motorları durdurması', 0, 'Basınç kaybı motorların durmasının sonucuydu, sebebi değil.'],
+      ['Uçağın eksik yakıtla kalkması', 0, 'Yakıt yeterliydi.']
+    ],
+    chain: ['Uçak gece okyanus üzerinde seyreder', 'Camlarda kıvılcımlar, kabinde duman görülür', 'Dört motor birer birer durur', 'Uçak süzülerek binlerce metre alçalır', 'Buluttan çıkınca motorlar yeniden çalışır', 'Uçak matlaşmış camlarla iniş yapar'],
+    ident: ['British Airways 9', 'KLM 867', 'Qantas 32', 'Air Transat 236'],
     reveal: {
-      name: 'Überlingen Havada Çarpışması: Bashkirian 2937 ve DHL 611', when: '1 Temmuz 2002 · Überlingen, Almanya', toll: '71 ölü · kurtulan yok',
-      story: 'Tu-154 ile Boeing 757, Konstanz Gölü yakınlarında yaklaşık 35.000 feet\'te çarpıştı. Yolcu uçağındakilerin çoğu Ufa\'dan tatile giden çocuklardı. Olay, tek kişilik gece vardiyası ve bakımdaki sistemler gibi kurumsal sorunları da ortaya çıkardı.',
-      lesson: 'ICAO kuralları netleşti: TCAS çözüm tavsiyesi ile kontrolör talimatı çeliştiğinde her zaman TCAS\'a uyulur. TCAS\'ın verdiği tavsiyeyi yere bildirebilmesi için geliştirmeler yapıldı.',
-      v: { t: 'dia', n: 'tcas' },
-      swiss: ['Tek kontrolör, bakımda sistemler', 'Belirsiz eğitim: TCAS mı kontrolör mü?', 'Meşgul frekans, geç uyarı', 'Kontrolöre uyma kararı']
+      name: 'British Airways 9: "Jakarta Olayı"', when: '24 Haziran 1982 · Galunggung Yanardağı yakınları, Endonezya', toll: '263 kişinin tamamı kurtuldu',
+      chapters: [
+        ['Gece Uçuşu', '24 Haziran 1982. British Airways 9, Londra\'dan Auckland\'a giden uzun yolculuğun Kuala Lumpur–Perth ayağındaydı. Boeing 747\'de 248 yolcu ve 15 ekip üyesi vardı. Cava\'nın güneyinde, gece, 37.000 feet\'te uçuyorlardı. Kaptan Eric Moody kısa bir süreliğine kokpitten çıkmıştı ki çağrıldı: camlarda tuhaf ışıklar vardı.'],
+        ['Aziz Elmo Ateşi', 'Ön camda mavi ve beyaz kıvılcımlar dans ediyordu: Aziz Elmo ateşi denen elektriksel bir parıltı. Kabine ince bir duman ve kükürt kokusu yayıldı; yolcular motorların içinin parladığını gördü. Sonra dördüncü motor durdu. Bir dakika içinde diğer üçü de. Dünyanın en büyük yolcu uçağı artık sessiz bir planördü.'],
+        ['Küçük Bir Sorun', 'Moody\'nin anonsu havacılık tarihine geçti: "Küçük bir sorunumuz var. Dört motorun dördü de durdu. Hepimiz onları yeniden çalıştırmak için elimizden geleni yapıyoruz. Umarım çok endişelenmiyorsunuzdur." Ekip defalarca yeniden çalıştırma denedi. Kabin basıncı düştü, maskeler indi. Yaklaşık 13.000 feet\'e inildiğinde bir motor öksürerek canlandı, ardından diğerleri.'],
+        ['Kumlanmış Camlar', 'Cakarta\'ya yaklaşırken motorlardan biri yeniden sorun çıkarıp kapatıldı. Ön camlar kül tarafından kumlanmış gibi matlaşmıştı; Moody pisti ancak camların kenarındaki dar bir şeritten görerek uçağı indirdi. Kimse yaralanmadı. Uçağın, Galunggung Yanardağı\'nın o akşam yükselttiği kül bulutundan geçtiği anlaşıldı. Birkaç hafta sonra bir Singapore Airlines 747\'si de aynı bölgede motor kaybetti.']
+      ],
+      lesson: 'Dünya genelinde Volkanik Kül Uyarı Merkezleri kuruldu. Kül bulutları artık havacılık hava raporlarında izleniyor; gerektiğinde hava sahaları kapatılıyor (2010 İzlanda patlaması gibi).',
+      v: { t: 'dia', n: 'volcano' },
+      swiss: ['Volkanik kül için uyarı sistemi yok', 'Kül radar ekranında görünmüyor', 'Gece: bulut gözle seçilemiyor', 'Uçak bulutun içine giriyor']
     }
   },
   {
-    id: 'c10', era: '1970\'ler', title: 'Bir Ampul', outcome: 'fatal',
-    aircraft: 'Üç motorlu, yeni geniş gövdeli yolcu uçağı', phase: 'Yaklaşma',
-    brief: 'Gece, büyük bir havalimanına yaklaşan yepyeni bir jet. İniş takımları indirildiğinde burun takımının yeşil ışığı yanmıyor. Ekip yaklaşmayı keser, uçağı 2.000 feet\'te otopilota bağlar ve zifiri karanlık bir bataklığın üzerinde turlamaya başlar.',
+    id: 'c06', era: '1980\'ler', title: 'Üstü Açık Uçuş', outcome: 'fatal',
+    aircraft: 'Çift motorlu dar gövdeli yolcu uçağı, 19 yaşında', phase: 'Tırmanış',
+    prologue: 'Tropik adalar arasında mekik dokuyan yaşlı bir jet. Uçuşları çoğu zaman yarım saatten kısa; her gün defalarca kalkıyor, iniyor, her seferinde gövdesi basınçla şişip sönüyor. O sabah bir yolcu uçağa binerken kapının yanındaki gövdede ince bir çizgi görüyor, ama bunun önemli bir şey olduğunu düşünmüyor. Uçak kalkıyor, okyanusun üzerinde tırmanıyor. 24.000 feet\'te kokpitin hemen arkasından kulakları sağır eden bir patlama sesi geliyor. Pilotlar geriye döndüğünde, kokpit kapısının olması gereken yerde mavi gökyüzü görüyor.',
     clues: [
-      { k: 'cvr', t: 'Kokpit ses kaydı', l: [['', 'Üç kişilik ekip lambanın yuvasıyla uğraşıyor; ampul sıkışmış.'], ['', 'Bir ara kokpitte irtifa uyarı sesi duyulur; kimse tepki vermez.'], ['YARDIMCI PİLOT', 'İrtifaya bir şey yaptık.'], ['KAPTAN', 'Ne?'], ['YARDIMCI PİLOT', 'Hâlâ iki bindeyiz, değil mi?'], ['KAPTAN', 'Hey, ne oluyor burada?']] },
-      { k: 'fdr', t: 'İrtifa verisi', x: 'Uçak dakikalarca neredeyse fark edilmeyecek kadar yavaş alçalıyor. Otopilotun irtifa tutma modu, kumanda koluna yapılan hafif bir dokunuşla devreden çıkmış görünüyor.', v: { t: 'fdr', series: [{ n: 'İrtifa', c: 'cyan', p: [[0, .62], [.3, .62], [.38, .6], [.6, .45], [.8, .28], [.95, .08], [1, 0]] }, { n: 'Kumanda girdisi', c: 'amber', p: [[0, .5], [.33, .5], [.34, .58], [.35, .5], [1, .5]] }], marks: [[.34, 'İrtifa tutma ayrılır']] } },
-      { k: 'belge', t: 'Kokpit görev dağılımı', x: 'Uçuş mühendisi lambayı kontrol etmek için kokpitin altındaki gözlem bölmesine indi. Pilotların ikisi de lambanın yuvasıyla uğraşıyordu; uçağı izlemekle açıkça görevlendirilen kimse yoktu.' },
-      { k: 'atc', t: 'Radar kaydı', x: 'Yaklaşma kontrolörü radarda uçağın irtifasının azaldığını gördü ve "orada işler nasıl gidiyor?" diye sordu. Ekip sorun olmadığını düşünerek yeniden yaklaşma için dönüş istedi.' },
-      { k: 'enkaz', t: 'Enkaz incelemesi', x: 'Burun iniş takımının aslında inmiş ve kilitlenmiş olduğu anlaşıldı. Arızalı olan yalnızca gösterge lambasının ampulüydü.' }
+      { k: 'bakim', t: 'Bakım kayıtları', x: 'Uçak, kendi tipinde dünyada en çok kalkış-iniş döngüsü yapmış ikinci uçak: 89.000\'den fazla döngü. Muayeneler çoğunlukla gece, sınırlı ışıkta yapılıyor. Kayıtlarda yapısal bir uyarı yok.' },
+      { k: 'tanik', t: 'Yolcu ifadesi', x: 'Bir yolcu, uçağa binerken kapı yakınındaki gövde kaplamasında bir çatlak fark ettiğini, ancak kimseye söylemediğini anlattı.' },
+      { k: 'enkaz', t: 'Kalan gövdenin incelemesi', x: 'Kopma kenarı boyunca perçin deliklerinden yayılan çok sayıda küçük yorgunluk çatlağı ve korozyon izi var. Kaplama levhalarını birleştiren yapıştırıcı bağ yer yer ayrılmış. Patlayıcı izi yok; kargo kapıları kapalı ve sağlam.' },
+      { k: 'belge', t: 'Üretici bülteni', x: 'Üretici yıllar önce, bu tipin eski gövdelerinde kaplama levhalarını birleştiren yapıştırıcının nem nedeniyle ayrılabildiğini bildirmiş ve ek muayeneler önermişti.' },
+      { k: 'fdr', t: 'Basınç ve irtifa verisi', x: 'Kabin basınç farkı tırmanış boyunca normal değerlerde artıyor ve 24.000 feet civarında bir anda sıfıra iniyor. Tasarım sınırını aşan bir basınç görülmüyor.', v: { t: 'fdr', series: [{ n: 'Kabin basınç farkı', c: 'amber', p: [[0, .05], [.5, .6], [.52, .02], [1, .02]] }, { n: 'İrtifa', c: 'cyan', p: [[0, .05], [.5, .55], [.6, .4], [.85, .1], [1, 0]] }], marks: [[.51, 'Patlama sesi'], [1, 'İniş']] } }
     ],
-    causes: ['Ekibin dikkatinin bir lambaya kilitlenip, fark edilmeden devreden çıkan otopilotla yavaşça alçalması', 'İniş takımının kırılması ve gövde üzerine iniş', 'Bataklık üzerinde motorlara kuş girmesi', 'Altimetrenin yanlış ayarlanması'],
-    chain: ['Burun takımı lambası yanmaz', 'Uçak 2.000 feet\'te otopilota bağlanır', 'Hafif bir dokunuşla irtifa tutma devreden çıkar', 'Ekip lambayla uğraşırken uçak yavaşça alçalır', 'Uçak karanlık bataklığa düşer'],
-    ident: ['Eastern Air Lines 401 (1972)', 'United 173 (1978)', 'Eastern 212 (1974)', 'Air Florida 90 (1982)'],
+    key: [2, 0],
+    cause: [
+      ['Perçin hattında birleşen çok sayıda yorgunluk çatlağının gövdeyi yarması', 'Kopma kenarı yorgunluk ve korozyon izleriyle doluydu; gövde normal basınçta, zaten zayıflamış olduğu için koptu.'],
+      ['Kabin basıncının bir ayar hatasıyla tasarım sınırını aşıp gövdeyi patlatması', 'FDR basıncın normal değerlerde kaldığını gösteriyor.'],
+      ['Arka kargo kapısının açılıp gövdede yırtılma başlatması', 'Kargo kapıları kapalı ve sağlamdı; kopma üst gövdede başladı.'],
+      ['Kabinde patlayan bir cismin gövdeyi delmesi', 'Patlayıcı izi bulunmadı.']
+    ],
+    factors: [
+      ['Çok sayıda kısa uçuşun biriktirdiği basınç döngüleri', 1, 'Her kalkış-iniş, gövdeyi bir kez daha şişirip söndürür.'],
+      ['Muayenelerin gece, zor koşullarda yapılması', 1, 'Küçük çatlaklar, sınırlı ışıkta yüzlerce perçinin arasında gözden kaçtı.'],
+      ['Tuzlu ve nemli havanın hızlandırdığı korozyon', 1, 'Nem, yapıştırıcı bağı zayıflattı ve korozyonu hızlandırdı.'],
+      ['Pilotların uçağı azami hızın üzerinde uçurması', 0, 'Uçak normal tırmanış hızındaydı.'],
+      ['Uçağın türbülansa girmesi', 0, 'Hava sakindi; kopma türbülans olmadan oldu.'],
+      ['Uçağın aşırı yüklenmesi', 0, 'Uçak sınırlar içindeydi.']
+    ],
+    chain: ['Uçak yıllarca adalar arasında kısa seferler yapar', 'Perçin hattındaki yapıştırıcı bağ ayrılır, korozyon başlar', 'Küçük çatlaklar muayenelerde fark edilmez', 'Bir yolcu binişte çatlağı görür ama söylemez', 'Tırmanışta gövde üst kaplaması kopar', 'Ekip uçağı en yakın adaya indirir'],
+    ident: ['Aloha Airlines 243', 'Southwest 812', 'China Airlines 611', 'United 811'],
     reveal: {
-      name: 'Eastern Air Lines 401', when: '29 Aralık 1972 · Everglades, Florida (ABD)', toll: '101 ölü · 75 kurtulan',
-      story: 'Lockheed L-1011 TriStar, ekip burun takımı lambasıyla uğraşırken Everglades bataklığına düştü. Bataklıktaki yumuşak zemin ve bölgeye hızla ulaşan bir avcı ile kurtarma ekipleri sayesinde 75 kişi kurtuldu.',
-      lesson: 'Kokpitte her an birinin yalnızca uçağı uçurmakla görevli olması kuralı ve Ekip Kaynak Yönetimi (CRM) eğitimleri yaygınlaştı. İrtifa uyarılarının daha belirgin olması istendi.',
-      v: { t: 'big', val: '1 ampul', lbl: 'ARIZALI OLAN TEK PARÇA', sub: 'İniş takımı aslında inmiş ve kilitlenmişti', color: 'amber' },
-      swiss: ['Belirsiz görev dağılımı', 'Fark edilmeyen otopilot modu', 'Karanlık: görsel ipucu yok', 'Dikkatin tek bir lambaya kilitlenmesi']
+      name: 'Aloha Airlines 243', when: '28 Nisan 1988 · Maui yakınları, Hawaii', toll: '1 ölü (kabin görevlisi) · 94 kurtulan',
+      chapters: [
+        ['Ada Atlamacı', 'Aloha Airlines\'ın "Queen Liliuokalani" adlı Boeing 737-200\'ü 1969\'dan beri Hawaii adaları arasında uçuyordu. Seferler çoğu zaman yarım saatten kısaydı; uçak her gün defalarca basınçlanıp boşalıyordu. 28 Nisan 1988\'de Hilo\'dan Honolulu\'ya kalkacaktı. Bir yolcu, binerken kapının yanındaki gövdede bir çatlak gördü; önemli bir şey sanmadı ve kimseye söylemedi.'],
+        ['24.000 Feet', 'Uçak 24.000 feet\'e ulaştığında kokpitin arkasında bir patlama sesi duyuldu. Gövdenin üst kısmı, ön kabinden kanatlara doğru yaklaşık 5,5 metre boyunca koptu. Koridorda olan kıdemli kabin görevlisi Clarabelle Lansing rüzgâra kapılarak uçaktan dışarı savruldu. Yolcular kemerleri bağlı olduğu için yerlerinde kaldı; başlarının üstünde artık gökyüzü vardı.'],
+        ['İniş', 'Kaptan Robert Schornstheimer ve yardımcı pilot Madeline "Mimi" Tompkins uçağı en yakın havalimanı olan Maui\'deki Kahului\'ye çevirdi. Rüzgâr sesi o kadar yüksekti ki birbirleriyle el işaretleriyle anlaştılar. Uçak dakikalar sonra güvenle indi. Lansing dışında kimse hayatını kaybetmedi; onun cesedi hiç bulunamadı.'],
+        ['Yaşlanan Uçaklar', 'NTSB, uçağın 89.000\'den fazla döngüyle tipinin en yaşlılarından biri olduğunu, perçin hattındaki yapıştırıcı bağın nemle ayrıldığını ve onlarca küçük çatlağın birleşerek gövdeyi yardığını belirledi. Muayeneler çoğunlukla gece yapılıyordu ve çatlaklar gözden kaçmıştı. Olay, ABD\'de "yaşlanan uçaklar" üzerine geniş bir güvenlik programının başlangıcı oldu.']
+      ],
+      lesson: 'Yüksek döngülü gövdeler için ek muayeneler ve yapısal değişiklikler zorunlu oldu. Olay, yolcuların oturdukları sürece kemerlerini bağlı tutmaları tavsiyesinin en güçlü örneklerinden biri olarak hâlâ anlatılır.',
+      v: { t: 'plane', k: 'roof', label: 'Boeing 737-200' },
+      swiss: ['Yüksek döngü sayısı ve tuzlu hava', 'Gece yapılan, zor görülen muayeneler', 'Bilinen yapıştırıcı sorunu', 'Fark edilen çatlağın bildirilmemesi']
     }
   },
   {
-    id: 'c11', era: '2000\'ler', title: 'Hayalet Uçak', outcome: 'fatal',
-    aircraft: 'Çift motorlu dar gövdeli yolcu uçağı', phase: 'Tırmanış ve seyir',
-    brief: 'Bir yaz sabahı, Akdeniz\'deki bir adadan kalkan bir jet. Gece bakımda kabin basıncı testi yapılmış. Tırmanış sırasında kokpitte bir uyarı kornası çalıyor; ekip bunun yerde çalması gereken bir kalkış konfigürasyonu uyarısı olduğunu düşünüyor.',
+    id: 'c07', era: '1970\'ler', title: 'Kilitli Görünen Kapı', outcome: 'fatal',
+    aircraft: 'Üç motorlu geniş gövdeli yolcu uçağı', phase: 'Tırmanış',
+    prologue: 'Bir pazar günü, Avrupa\'nın büyük bir havalimanı. Başka bir havayolunda grev var ve mahsur kalan yüzlerce yolcu, aktarmalı gelen bir geniş gövdeli jete doluşuyor. Bavullar yükleniyor; arka kargo kapısını kapatan görevli, kilit kolunu her zamankinden biraz daha zor indiriyor. Kapı kapalı görünüyor. Kokpitteki uyarı ışığı sönüyor. Uçak kalkıyor ve şehrin kuzeyindeki ormanların üzerinde tırmanmaya başlıyor. Kalkıştan dakikalar sonra kokpitte bir basınç uyarısı yanıyor ve uçağın burnu sertçe aşağı dönüyor.',
     clues: [
-      { k: 'bakim', t: 'Bakım kartı', x: 'Gece yapılan basınç testinden sonra basınçlandırma mod seçicisi "AUTO" yerine "MAN" konumunda bırakılmış. Kalkış öncesi kontrollerde fark edilmemiş.' },
-      { k: 'atc', t: 'Şirketle telsiz görüşmesi', x: 'Kaptan, şirketin teknik ekibiyle soğutma fanı uyarıları hakkında konuşuyor. Cevapları giderek yavaşlıyor ve tutarsızlaşıyor; bir süre sonra telsiz tamamen susuyor.' },
-      { k: 'radar', t: 'Önleme uçaklarının raporu', x: 'Savaş uçakları yolcu uçağının yanına geldi: kaptan koltuğu boş, yardımcı pilot koltuğunda hareketsiz biri, kabinde sarkan oksijen maskeleri. Bir süre sonra kokpite birinin girdiği görüldü.' },
-      { k: 'fdr', t: 'Kabin ve uçak irtifası', x: 'Uçak tırmandıkça kabin irtifası da onunla birlikte yükseliyor. Uçak saatlerce otopilotla bekleme paterninde dönüyor.', v: { t: 'fdr', series: [{ n: 'Uçak irtifası', c: 'cyan', p: [[0, 0], [.25, .85], [.92, .85], [1, 0]] }, { n: 'Kabin irtifası', c: 'red', p: [[0, 0], [.27, .8], [.92, .8], [1, 0]] }], marks: [[.12, 'Uyarı kornası'], [.92, 'Yakıt biter']] } },
-      { k: 'tanik', t: 'Kabin ekibi kayıtları', x: 'Kabin görevlilerinden biri ticari pilot lisansına sahipti. Son dakikalarda taşınabilir oksijen kullanarak kokpite girdiği ve uçağı kurtarmaya çalıştığı düşünülüyor.' }
+      { k: 'belge', t: 'Üreticinin dosyaları', x: 'İki yıl önce aynı tip bir uçakta arka kargo kapısı uçuşta açılmış, pilotlar uçağı zorlukla da olsa indirebilmişti. Kapı kilidinde değişiklik önerilmiş, ancak bu değişiklik zorunlu hale getirilmemişti.' },
+      { k: 'tanik', t: 'Yer görevlisinin ifadesi', x: 'Kapıyı kapatan görevli, kolu zorlayarak indirdiğini ve kapının kapalı göründüğünü söyledi. Kilit mekanizması, pimleri tam yerine oturmamış olsa bile kilitli izlenimi verebiliyordu.' },
+      { k: 'enkaz', t: 'Enkaz dağılımı', x: 'Arka kargo kapısı ve altı yolcu koltuğu, ana enkazdan kilometrelerce uzakta, uçuş rotasının altında bulundu. Kapının kilit pimlerinde zorlanma izleri var; patlayıcı izi yok. Motorlar çarpışmaya kadar çalışıyor.' },
+      { k: 'fdr', t: 'Basınç ve irtifa verisi', x: 'Tırmanış sırasında kabin basıncı bir anda dış basınca iniyor. Hemen ardından kuyruktaki kumanda yüzeylerinin hareketleri pilot girdileriyle uyuşmamaya başlıyor.', v: { t: 'fdr', series: [{ n: 'Kabin basınç farkı', c: 'amber', p: [[0, .1], [.55, .7], [.57, .02], [1, .02]] }, { n: 'İrtifa', c: 'cyan', p: [[0, .05], [.55, .45], [.62, .47], [.8, .2], [1, 0]] }], marks: [[.56, 'Ani dekompresyon']] } },
+      { k: 'belge', t: 'Tasarım notu', x: 'Kabin zemininin altından kuyruktaki kumanda yüzeylerine giden kablolar geçiyor. Zemin, alttaki bölmenin aniden basınç kaybetmesine dayanacak havalandırma açıklıklarına sahip değil.' },
+      { k: 'bakim', t: 'Değişiklik kaydı', x: 'Bu uçağın kayıtlarında, önceki olaydan sonra önerilen kapı değişikliğinin yapıldığı yazıyor. Enkaz incelemesi, değişikliğin eksik ve hatalı uygulandığını gösterdi.' }
     ],
-    causes: ['Kabin basınçlanmadığı için ekibin oksijensiz kalması (hipoksi)', 'Kabine zehirli duman sızması', 'Uçağın kaçırılması', 'Kokpit camının uçuşta kırılması'],
-    chain: ['Bakımda basınç seçicisi manuel konumda unutulur', 'Kalkış öncesi kontrollerde fark edilmez', 'Tırmanışta uyarı kornası yanlış yorumlanır', 'Ekip hipoksi nedeniyle bilincini kaybeder', 'Otopilottaki uçak yakıtı bitince düşer'],
-    ident: ['Helios Airways 522 (2005)', 'Payne Stewart\'ın Learjet\'i (1999)', 'Germanwings 9525 (2015)', 'Air India 855 (1978)'],
+    key: [2, 4],
+    cause: [
+      ['Kilitlenmemiş kargo kapısının açılıp çöken zeminin kumanda kablolarını koparması', 'Kapının açılması tek başına yetmezdi; uçağı düşüren, zeminin çöküp kuyruğa giden kabloları koparmasıydı.'],
+      ['Kargo kapısının açılması ve ani basınç kaybıyla ekibin hızla bilincini kaybetmesi', 'Ekip bilinçliydi ve son ana kadar mücadele etti; kumandalar zeminle birlikte gitmişti.'],
+      ['Kargo bölmesinde patlayan bir cismin kapıyı ve zemini parçalaması', 'Patlayıcı izi yoktu; kapının kilit pimlerinin yerine oturmadığı anlaşıldı.'],
+      ['Kuyruk motorunun parçalanıp kumanda kablolarını kesmesi', 'Motorlar sağlamdı ve çalışıyordu.']
+    ],
+    factors: [
+      ['Önceki olaydan sonra düzeltmenin zorunlu kılınmaması', 1, 'Sorun iki yıl önce görülmüştü; çözüm "tavsiye" düzeyinde kaldı.'],
+      ['Kilidin kilitli olmadığı halde kilitli görünebilmesi', 1, 'Ne görevli ne de kokpit, pimlerin oturmadığını anlayabildi.'],
+      ['Zeminde ani basınç farkını dengeleyecek açıklıkların olmaması', 1, 'Basınç farkı zemini çökertti.'],
+      ['Ekibin kalkış öncesi kontrolleri atlaması', 0, 'Kapı uyarı ışığı sönmüştü; ekibin görebileceği bir işaret yoktu.'],
+      ['Uçağın azami ağırlığı aşması', 0, 'Uçak doluydu ama sınırlar içindeydi.'],
+      ['Pilotların uçağı aşırı hızla tırmandırması', 0, 'Tırmanış normaldi.']
+    ],
+    chain: ['Daha önceki bir olayda kapı sorunu görülür', 'Düzeltme yalnızca tavsiye edilir, eksik uygulanır', 'Kapı zorlanarak kapatılır, kilitli görünür', 'Tırmanışta kapı açılır, ani dekompresyon olur', 'Kabin zemini çöker, kumanda kabloları kopar', 'Uçak ormana düşer'],
+    ident: ['THY 981', 'American Airlines 96', 'United 811', 'El Al 1862'],
     reveal: {
-      name: 'Helios Airways 522: "Hayalet Uçak"', when: '14 Ağustos 2005 · Grammatiko, Yunanistan', toll: '121 ölü · kurtulan yok',
-      story: 'Larnaka\'dan Prag\'a gitmek üzere kalkan Boeing 737 hiç basınçlanmadı. Ekip uyarı kornasını yanlış yorumladı ve hipoksiyle bilincini kaybetti. Uçak Atina yakınlarında otopilotta tur attı; yakıtı bitince dağlık araziye düştü.',
-      lesson: 'Kabin basınç uyarısının diğer uyarılardan kolayca ayırt edilebilmesi için değişiklikler yapıldı. Kalkış öncesi kontrollerde basınçlandırma ayarının teyidi ve hipoksi belirtilerini tanıma eğitimleri güçlendirildi.',
-      v: { t: 'big', val: '≈ 34.000 ft', lbl: 'BASINÇLANMAMIŞ KABİN', sub: 'Bu irtifada oksijensiz bilinçli kalma süresi bir dakikanın altındadır', color: 'red' },
-      swiss: ['Bakımda unutulan seçici', 'Kontrol listesinde gözden kaçma', 'Birbirine benzeyen uyarı sesleri', 'Hipoksinin sinsi belirtileri']
+      name: 'Türk Hava Yolları 981', when: '3 Mart 1974 · Ermenonville Ormanı, Fransa', toll: '346 ölü · kurtulan yok',
+      chapters: [
+        ['Grev Günü', '3 Mart 1974, pazar. Londra\'da British European Airways çalışanları greve gitmişti; Paris\'te mahsur kalan yüzlerce yolcu, İstanbul\'dan gelip Londra\'ya devam edecek THY\'nin DC-10\'una aktarıldı. "Ankara" adlı uçak neredeyse tamamen doldu: 334 yolcu ve 12 ekip üyesi. Aralarında bir gün önce Paris\'te maç izlemiş İngiliz rugby taraftarları, Japon yolcular ve tatilciler vardı.'],
+        ['Kapı', 'Orly\'de arka kargo kapısını kapatan görevli, kolu her zamankinden zor indirdi. Kapı kapalı göründü, kokpitteki uyarı ışığı söndü. Ama içerideki kilit pimleri yerine tam oturmamıştı. Bu sorun yeni değildi: iki yıl önce Kanada\'da Windsor kenti üzerinde bir American Airlines DC-10\'unun aynı kapısı açılmış, pilotlar uçağı zorlukla indirmişti. Düzeltme önerilmiş, ama zorunlu kılınmamıştı.'],
+        ['77 Saniye', 'Kalkıştan yaklaşık on dakika sonra, uçak tırmanırken kapı koptu. Alttaki bölmenin basıncı bir anda boşaldı; üstteki kabin zemini aşağı çöktü ve zeminden geçen, kuyruğa giden kumanda kabloları koptu. Altı yolcu koltuklarıyla birlikte uçaktan savruldu. Pilotlar uçağı kurtarmaya çalıştı, ama yaklaşık 77 saniye sonra DC-10, Ermenonville Ormanı\'na çok yüksek bir hızla çarptı.'],
+        ['Centilmenler Anlaşması', '346 kişinin öldüğü kaza, o güne kadarki en ölümcül uçak kazasıydı. Soruşturma, Windsor olayından sonra ABD\'li otoritelerin ve üreticinin sorunu bağlayıcı bir talimat yerine "centilmenler anlaşması" denen gönüllü düzeltmelerle geçiştirdiğini ortaya koydu. Bu uçakta da değişiklik kâğıt üzerinde yapılmış görünüyordu, ama gerçekte eksikti.']
+      ],
+      lesson: 'DC-10 kargo kapısı kilidi yeniden tasarlandı; geniş gövdeli uçakların zeminine ani basınç farkını dengeleyen açıklıklar zorunlu hale geldi. Bilinen bir tehlikeye karşı gönüllü değil, zorunlu düzeltme gerektiği dersi çıkarıldı.',
+      v: { t: 'plane', k: 'door', label: 'McDonnell Douglas DC-10', cap: 'Açılan kargo kapısı (kırmızı) ve çöken kabin zemini (kesikli çizgi).' },
+      swiss: ['Zorunlu kılınmayan düzeltme', 'Kilitli görünen ama kilitlenmeyen kapı', 'Basınç farkına dayanmayan zemin', 'Kapının zorlanarak kapatılması']
     }
   },
   {
-    id: 'c12', era: '1980\'ler', title: 'Kumandasız Mısır Tarlası', outcome: 'fatal',
-    aircraft: 'Üç motorlu geniş gövdeli yolcu uçağı', phase: 'Seyir',
-    brief: 'Bir yaz öğleden sonrası, üç motorlu bir jet 37.000 feet\'te seyrediyor. Kuyruktan bir patlama sesi geliyor ve kuyruk motoru duruyor. Birkaç dakika sonra ekip korkunç bir şey fark ediyor: uçak kumandalara hiç tepki vermiyor.',
+    id: 'c08', era: '1980\'ler', title: 'Dağdaki 32 Dakika', outcome: 'fatal',
+    aircraft: 'Kısa mesafe için üretilmiş dört motorlu jumbo jet', phase: 'Tırmanış',
+    prologue: 'Yaz tatilinin arifesi. Herkes memleketine, ailesinin yanına gidiyor ve başkentten kalkan dev jet tıklım tıklım dolu. Bu uçak, kısa iç hat seferlerinde olabildiğince çok yolcu taşımak için özel üretilmiş bir model. Yıllar önce sert bir inişte kuyruğunu piste sürtmüş, onarılmış ve o günden beri binlerce kez sorunsuz uçmuş. Kalkıştan on iki dakika sonra, arkadan boğuk bir patlama sesi geliyor. Kabinin arka tavanından bir parça düşüyor, oksijen maskeleri iniyor. Kokpitte pilotlar kumandayı oynatıyor. Uçak cevap vermiyor.',
     clues: [
-      { k: 'enkaz', t: 'Motor parçaları', x: 'Kuyruk motorunun fan diski parçalanmış. Disk aylar sonra bir mısır tarlasında bulundu; içinde üretim sırasında oluşmuş küçük bir kusurdan başlayan yorgunluk çatlağı vardı.' },
-      { k: 'belge', t: 'Hidrolik şeması', x: 'Uçağın üç bağımsız hidrolik sistemi var. Ancak üç sistemin hatları da kuyrukta, motorun hemen yakınındaki aynı bölgeden geçiyor.' },
-      { k: 'tanik', t: 'Kabindeki yardım', x: 'Yolcular arasında bulunan izinli bir eğitim pilotu kokpite gelip gaz kollarını yönetmeyi üstlendi. Pilotlar uçağı yalnızca sol ve sağ motorun gücünü değiştirerek döndürmeye çalıştı.' },
-      { k: 'atc', t: 'Kule kayıtları', x: 'Kontrolör ekibe istedikleri herhangi bir piste inebileceklerini söyledi. Kaptan şakayla karışık "Demek bir piste inmemizi istiyorsun, öyle mi?" diye karşılık verdi.' },
-      { k: 'fdr', t: 'Uçuş verisi', x: 'Uçak sağa doğru dönme eğiliminde ve burnu düzenli olarak inip kalkıyor. Ekip her dalgalanmayı motor gücüyle sönümlemeye çalışıyor.', v: { t: 'fdr', series: [{ n: 'İrtifa', c: 'cyan', p: [[0, .9], [.1, .9], [.2, .72], [.3, .8], [.4, .6], [.5, .66], [.6, .46], [.7, .5], [.8, .3], [.9, .24], [1, 0]] }, { n: 'Hidrolik basınç', c: 'magenta', p: [[0, .8], [.1, .8], [.15, .02], [1, .02]] }], marks: [[.1, 'Patlama'], [1, 'İniş']] } }
+      { k: 'bakim', t: 'Bakım kayıtları', x: 'Uçak yedi yıl önce bir inişte kuyruğunu piste sürtmüş. Kuyruk konisinin içindeki arka basınç perdesi, üreticinin onarım ekibi tarafından tamir edilmiş. Sonraki muayenelerde bu bölgeyle ilgili bir bulgu kaydedilmemiş.' },
+      { k: 'enkaz', t: 'Denizden toplanan parça', x: 'Uçağın dikey kuyruğunun büyük bir bölümü, rotanın altındaki körfezden toplandı. Kuyruk, dışarıdan bir darbeyle değil, içeriden şişerek kopmuş görünüyor.' },
+      { k: 'fdr', t: 'Uçuş verisi', x: 'Hidrolik basınç birkaç dakika içinde sıfırlanıyor. Uçak uzun periyotlu bir dalgalanmayla irtifa kazanıp kaybediyor; motor güçleri sık sık değiştiriliyor.', v: { t: 'fdr', series: [{ n: 'Hidrolik basınç', c: 'magenta', p: [[0, .8], [.1, .8], [.2, .02], [1, .02]] }, { n: 'İrtifa', c: 'cyan', p: [[0, .7], [.1, .72], [.2, .8], [.3, .62], [.4, .74], [.5, .5], [.6, .6], [.7, .4], [.8, .45], [.9, .25], [1, .05]] }], marks: [[.1, 'Patlama sesi']] } },
+      { k: 'cvr', t: 'Kokpit kaydı (özet)', l: [['', 'Ekip önce bir kapının açıldığını düşünür.'], ['', 'Hidrolik basıncın tamamen kaybolduğu anlaşılır; dümen, kanatçıklar ve irtifa dümeni tepki vermez.'], ['', 'Pilotlar yarım saatten uzun süre, yalnızca motorların gazını değiştirerek uçağı yönetmeye çalışır.']] },
+      { k: 'tanik', t: 'Kurtulanların ifadesi', x: 'Kurtulan dört kişiden biri izinli bir kabin görevlisiydi. Arka kabin tavanının bir kısmının çöktüğünü, oksijen maskelerinin düştüğünü ve kabinde hafif bir sis oluştuğunu anlattı. Kapılar kapalıydı.' },
+      { k: 'enkaz', t: 'Arka basınç perdesi incelemesi', x: 'Perdede, eski onarım bölgesindeki perçin hattı boyunca yorgunluk çatlakları var. Onarımda kullanılan ek plakası tek parça olması gerekirken iki ayrı parça halinde yerleştirilmiş; bu yüzden perçin sıralarından biri yükü taşımıyordu.' }
     ],
-    causes: ['Üretim kusurlu fan diskinin parçalanıp üç hidrolik hattı birden kesmesi', 'Yakıtın kuyruk motoruna ulaşmaması', 'Kuyruğa kuş sürüsü çarpması', 'Elektrik sisteminin tamamen çökmesi'],
-    chain: ['Üretimde fark edilmeyen bir kusur fan diskinde kalır', 'Yıllar içinde yorgunluk çatlağı büyür', 'Seyirde disk parçalanır, üç hidrolik hat kesilir', 'Ekip uçağı motor itkileriyle yönlendirir', 'Uçak pistte parçalanır, yolcuların çoğu kurtulur'],
-    ident: ['United Airlines 232 (1989)', 'Japan Airlines 123 (1985)', 'DHL Bağdat olayı (2003)', 'Delta 1288 (1996)'],
-    reveal: {
-      name: 'United Airlines 232', when: '19 Temmuz 1989 · Sioux City, Iowa (ABD)', toll: '112 ölü · 184 kurtulan',
-      story: 'DC-10\'un ekibi, yolcu olarak uçakta bulunan eğitim pilotu Denny Fitch\'in yardımıyla uçağı 40 dakikadan uzun süre yalnızca motorlarla yönetti. Uçak inişte parçalandı, ancak 296 kişiden 184\'ü kurtuldu. Simülatörde aynı senaryoyu deneyen pilotlar bu sonucu tekrar edemedi.',
-      lesson: 'Titanyum disk üretimi ve muayenesi için yeni yöntemler getirildi; DC-10\'lara hidrolik sıvı kaybını sınırlayan valfler eklendi. Kaptan Al Haynes, ekipteki herkesin fikrini almanın (CRM) hayat kurtardığını vurguladı.',
-      v: { t: 'dia', n: 'hydraulics' },
-      swiss: ['Gözden kaçan üretim kusuru', 'Muayenede görülemeyen çatlak', 'Üç hattın aynı bölgeden geçmesi', 'Kumandasız kalan uçak']
-    }
-  },
-  {
-    id: 'c13', era: '2000\'ler', title: 'Okyanusun Ortasında Yakıt', outcome: 'survived',
-    aircraft: 'Çift motorlu geniş gövdeli yolcu uçağı', phase: 'Seyir',
-    brief: 'Gece, Kuzey Atlantik üzerinde bir jet. Ekip önce bir motorda düşük yağ sıcaklığı ve yüksek yağ basıncı gibi tuhaf göstergeler görüyor. Ardından yakıt sisteminde bir dengesizlik uyarısı beliriyor: bir taraftaki tanklar diğerinden hızla daha az.',
-    clues: [
-      { k: 'bakim', t: 'Bakım kayıtları', x: 'Kısa süre önce sağ motor değiştirilmiş. Yeni motora, aynı motorun başka bir modeline ait bir hidrolik pompa parçası takılmış. Parça, yanındaki yakıt hattına yeterli açıklık bırakmıyordu.' },
-      { k: 'cvr', t: 'Kokpit kaydı (özet)', l: [['', 'Ekip yakıt dengesizliğini bir sızıntı yerine gösterge ya da bilgisayar hatası olarak yorumlar.'], ['', 'Dengeyi sağlamak için soldaki tanklardan sağ tarafa yakıt aktarılır.'], ['', 'Yakıt miktarı düşmeye devam eder; kaptan en yakın piste yönelir.']] },
-      { k: 'fdr', t: 'Yakıt ve motor verisi', x: 'Toplam yakıt miktarı normalin çok üstünde bir hızla düşüyor. Önce sağ, sonra sol motor duruyor.', v: { t: 'fdr', series: [{ n: 'Toplam yakıt', c: 'amber', p: [[0, .8], [.15, .76], [.6, .2], [.75, .02], [1, .02]] }, { n: 'İrtifa', c: 'cyan', p: [[0, .85], [.5, .85], [.62, .7], [.75, .62], [1, .02]] }], marks: [[.68, 'Sağ motor durur'], [.76, 'Sol motor durur']] } },
-      { k: 'hava', t: 'Meteoroloji', x: 'Hava sakin; rota üzerinde türbülans ya da fırtına yok.' },
-      { k: 'radar', t: 'Rota ve en yakın pist', x: 'En yakın pist, okyanustaki bir adalar grubunda bulunan bir askeri üste. İki motor da durduğunda uçağın piste uzaklığı 100 kilometreden fazla.' }
+    key: [5, 0],
+    cause: [
+      ['Hatalı onarılmış basınç perdesinin yırtılıp kuyruğu ve hidroliği koparması', 'Hatalı ek plakası yükü tek perçin sırasına bıraktı; perde yırtılınca kabin havası kuyruğu içeriden şişirip kopardı.'],
+      ['Dikey kuyruktaki metal yorgunluğunun kuyruğu koparıp hidrolik hatlarını kesmesi', 'Kuyruk koptu, ama kendi yorgunluğundan değil: arkasındaki perde yırtılıp kuyruğu içeriden şişirdi.'],
+      ['Uçuşta açılan arka kapının dikey kuyruğu koparması', 'Kapılar kapalıydı; hava, yırtılan perdeden kuyruk konisine boşaldı.'],
+      ['Hidrolik pompalarının aynı anda arızalanıp kumandaların kaybedilmesi', 'Hidrolik kaybı sonuçtu; hatlar kopan kuyrukla birlikte koptu.']
     ],
-    causes: ['Yanlış takılan bir parçanın yakıt hattını aşındırarak sızıntıya yol açması', 'Motorlara volkan külü girmesi', 'Yakıt tankının yıldırımla delinmesi', 'Yanlış yakıt türü konulması'],
-    chain: ['Motor değişiminde uyumsuz bir parça takılır', 'Parça yakıt hattına sürterek onu çatlatır', 'Uçuşta yakıt sızmaya başlar', 'Ekip sorunu yanlış teşhis edip yakıtı sızan tarafa aktarır', 'İki motor durur, uçak adaya süzülür'],
-    ident: ['Air Transat 236 (2001)', 'Gimli Planörü (1983)', 'Hapag-Lloyd 3378 (2000)', 'British Airways 38 (2008)'],
-    reveal: {
-      name: 'Air Transat 236: "Azor Süzülüşü"', when: '24 Ağustos 2001 · Lajes Hava Üssü, Terceira (Azorlar)', toll: '306 kişinin tamamı kurtuldu',
-      story: 'Airbus A330, iki motorunu da kaybettikten sonra yaklaşık 19 dakika ve 120 km süzülerek Lajes Hava Üssü\'ne indi. Kaptan Robert Piché, fazla hızı atmak için piste yaklaşırken uçağa S dönüşleri yaptırdı. Sert inişte lastikler patladı, ancak herkes kurtuldu.',
-      lesson: 'Yakıt sızıntısı kontrol listeleri yeniden yazıldı: beklenmeyen yakıt kaybı önce sızıntı olarak değerlendiriliyor ve sızıntı doğrulanmadan yakıt aktarılmıyor. Bakımda parça uyumluluğu denetimi sıkılaştırıldı.',
-      v: { t: 'big', val: '~19 dk', lbl: 'MOTORSUZ SÜZÜLÜŞ', sub: 'Yaklaşık 120 km, gece, Atlantik üzerinde', color: 'green' },
-      swiss: ['Uyumsuz parçanın takılması', 'Sürtünmenin fark edilmemesi', 'Sızıntıyı işaret etmeyen uyarılar', 'Yakıtın sızan tarafa aktarılması']
-    }
-  },
-  {
-    id: 'c14', era: '1980\'ler', title: 'Yanlış Motor', outcome: 'fatal',
-    aircraft: 'Birkaç aylık, yeni nesil çift motorlu dar gövdeli jet', phase: 'Tırmanış ve yaklaşma',
-    brief: 'Akşam saatleri, kısa bir iç hat seferi. Tırmanış sırasında güçlü bir titreşim başlıyor, kabine duman ve yanık kokusu yayılıyor. Ekip motorlardan birini kapatmaya ve en yakın havalimanına dönmeye karar veriyor.',
-    clues: [
-      { k: 'cvr', t: 'Kokpit kaydı (özet)', l: [['KAPTAN', 'Hangisi?'], ['YARDIMCI PİLOT', 'Sol… yani sağdaki.'], ['', 'Sağ motorun gücü azaltılıp kapatılır. Titreşim ve duman azalmış gibi görünür.'], ['', 'Ekip sorunun çözüldüğünü düşünür ve yolculara bilgi verir.']] },
-      { k: 'tanik', t: 'Kabin ifadeleri', x: 'Yolcular ve kabin ekibi sol motordan alevler ve kıvılcımlar çıktığını gördü. Kaptanın anonsunda "sağ motor" denmesine rağmen bu bilgi kokpite iletilmedi.' },
-      { k: 'belge', t: 'Uçak tipi dosyası', x: 'Bu yeni modelin motor titreşim göstergeleri öncekilerden küçük ve farklı yerdeydi. Ekip bu tipte simülatör eğitimi almamıştı. Eski tiplerde kabin havası ağırlıklı olarak sağ motordan geliyordu; yeni tipte durum farklıydı.' },
-      { k: 'enkaz', t: 'Motor incelemesi', x: 'Sol motorda bir fan kanadı yorgunlukla kırılmıştı. Sağ motor ise tamamen sağlamdı.' },
-      { k: 'fdr', t: 'Motor verisi', x: 'Sol motorun titreşim değeri tavana vuruyor. Sağ motor kapatılıyor. Yaklaşmada güç artırılınca sol motor tamamen duruyor.', v: { t: 'fdr', series: [{ n: 'Sol motor titreşimi', c: 'red', p: [[0, .1], [.2, .1], [.22, .95], [.4, .6], [.8, .7], [.85, .95], [1, .95]] }, { n: 'Sağ motor gücü', c: 'cyan', p: [[0, .8], [.3, .8], [.34, .02], [1, .02]] }, { n: 'Sol motor gücü', c: 'amber', p: [[0, .8], [.3, .8], [.4, .6], [.84, .7], [.88, .02], [1, .02]] }], marks: [[.21, 'Titreşim'], [.33, 'Sağ motor kapatılır'], [.87, 'Sol motor durur']] } }
+    factors: [
+      ['Onarımın hatalı yapılması', 1, 'Ek plakası iki parça kullanıldı; bağlantı gerilime çok daha dayanıksız kaldı.'],
+      ['Hatalı bölgenin sonraki muayenelerde görülememesi', 1, 'Çatlaklar perdenin kolay görülmeyen bir bölümündeydi.'],
+      ['Dört hidrolik hattın da kuyruk bölgesinden geçmesi', 1, 'Tek bir yapısal hasar, dört sistemi birden boşalttı.'],
+      ['Ekibin acil inişi geciktirmesi', 0, 'Uçak kumanda edilemiyordu; ekip yarım saatten uzun süre yalnızca motorlarla mücadele etti.'],
+      ['Kötü hava koşulları', 0, 'Hava iyiydi; sorun tamamen yapısaldı.'],
+      ['Uçağın aşırı yüklenmesi', 0, 'Uçak doluydu ama sınırlar içindeydi.']
     ],
-    causes: ['Arızalı sol motor yerine sağlam sağ motorun kapatılması', 'İki motorun birden kuş çarpmasıyla durması', 'Yakıtın bitmesi', 'Pilotların yanlış havalimanına yaklaşması'],
-    chain: ['Sol motorda bir fan kanadı kırılır', 'Ekip titreşimin sağ motordan geldiğini düşünür', 'Sağlam sağ motor kapatılır, sorun çözülmüş görünür', 'Kabindeki gözlemler kokpite iletilmez', 'Yaklaşmada sol motor durur, uçak otoyol şevine düşer'],
-    ident: ['Kegworth: British Midland 92 (1989)', 'TransAsia 235 (2015)', 'Air Florida 90 (1982)', 'British Airways 5390 (1990)'],
+    chain: ['Uçak bir inişte kuyruğunu piste sürter', 'Basınç perdesi hatalı onarılır', 'Yedi yıl boyunca çatlaklar büyür', 'Perde yırtılır, dikey kuyruk kopar', 'Tüm hidrolik kaybedilir, uçak dalgalanır', 'Uçak dağa çarpar, kurtarıcılar sabah ulaşır'],
+    ident: ['Japan Airlines 123', 'China Airlines 611', 'United 232', 'THY 981'],
     reveal: {
-      name: 'Kegworth Kazası: British Midland 92', when: '8 Ocak 1989 · Kegworth, İngiltere', toll: '47 ölü · 79 kurtulan',
-      story: 'Boeing 737-400\'ün ekibi, titreşimin sağ motordan geldiğini düşünerek sağlam motoru kapattı. East Midlands Havalimanı\'na yaklaşırken arızalı sol motor tamamen durdu ve uçak pistin hemen önünde M1 otoyolunun şevine düştü.',
-      lesson: 'Motor göstergeleri ve titreşim uyarıları iyileştirildi; kabin ekibinin gördüklerini kokpite iletmesi eğitimlere eklendi. Kurtulanlar üzerinde yapılan araştırmalar, bugünkü "kapak pozisyonu" (brace) tavsiyesinin yeniden düzenlenmesini sağladı.',
-      v: { t: 'plane', k: 'jet2', label: 'Boeing 737-400' },
-      swiss: ['Yeni tipte eksik eğitim', 'Küçük ve yanıltıcı göstergeler', 'Kabinden kokpite iletilmeyen bilgi', 'Sağlam motorun kapatılması']
-    }
-  },
-  {
-    id: 'c15', era: '2010\'lar', title: 'Burnu Aşağı İten Hayalet', outcome: 'fatal',
-    aircraft: 'Yeni teslim alınmış çift motorlu dar gövdeli jet', phase: 'İlk tırmanış',
-    brief: 'Sabah erken saatlerde başkentten kalkan, birkaç aylık bir yolcu uçağı. Kalkıştan hemen sonra kaptanın lövyesi titremeye başlıyor (stall uyarısı). Pilotlar her düzeltme yaptığında, birkaç saniye sonra uçağın burnu yeniden aşağı itiliyor.',
-    clues: [
-      { k: 'fdr', t: 'Uçuş verisi', x: 'İki hücum açısı sensörü arasında yaklaşık 20 derecelik fark var. Stabilizer trimi, pilotlar düzelttikçe yeniden ve yeniden burun aşağı yönde hareket ediyor.', v: { t: 'fdr', series: [{ n: 'Sol hücum açısı', c: 'red', p: [[0, .2], [.08, .75], [1, .75]] }, { n: 'Sağ hücum açısı', c: 'green', p: [[0, .2], [.08, .25], [1, .25]] }, { n: 'Burun aşağı trim', c: 'amber', p: [[0, .5], [.15, .5], [.2, .35], [.26, .5], [.32, .34], [.38, .5], [.45, .32], [.52, .48], [.6, .3], [.7, .44], [.8, .22], [.9, .12], [1, .05]] }], marks: [[.08, 'Kalkış']] } },
-      { k: 'bakim', t: 'Önceki uçuşun kaydı', x: 'Uçak bir önceki gece de benzer sorunlar yaşamıştı. O uçuşta kokpitte bulunan izinli bir pilotun önerisiyle trim motorları kapatılmış ve uçuş tamamlanmıştı. Sonrasında bir sensör değiştirilmiş, ancak sorun tam çözülmemişti.' },
-      { k: 'belge', t: 'Uçuş el kitabı', x: 'Pilotlara verilen el kitabında, burnu otomatik olarak aşağı trimleyen yeni sistemin adı bile geçmiyordu. Önceki modelden geçiş eğitimi kısa bir bilgisayar kursuyla yapılmıştı.' },
-      { k: 'belge', t: 'Tasarım dosyası', x: 'Daha büyük ve daha önde konumlanan motorlar, uçağın yüksek hücum açısındaki yunuslama davranışını değiştirmişti. Bunu dengelemek için eklenen yazılım yalnızca tek bir sensöre güveniyordu.' },
-      { k: 'hava', t: 'Meteoroloji', x: 'Hava güzel, rüzgâr hafif. Rota üzerinde olumsuz bir hava olayı yok.' }
-    ],
-    causes: ['Tek sensörden gelen hatalı veriyle tekrar tekrar devreye giren otomatik burun aşağı trim sistemi', 'Kargo bölmesinde çıkan yangın', 'Pilotların yanlış piste yönelmesi', 'Motor yakıt pompası arızası'],
-    chain: ['Yeni motorlar uçağın yunuslama davranışını değiştirir', 'Tek sensöre bağlı yazılım eklenir, el kitabına yazılmaz', 'Hücum açısı sensörü hatalı yüksek değer verir', 'Sistem burnu tekrar tekrar aşağı trimler', 'Ekip mücadeleyi kaybeder, uçak denize düşer'],
-    ident: ['Lion Air 610, Boeing 737 MAX (2018)', 'Ethiopian Airlines 302 (2019)', 'Adam Air 574 (2007)', 'Flash Airlines 604 (2004)'],
-    reveal: {
-      name: 'Lion Air 610 (Boeing 737 MAX 8)', when: '29 Ekim 2018 · Java Denizi, Endonezya', toll: '189 ölü · kurtulan yok',
-      story: 'MCAS sistemi, arızalı sol hücum açısı sensörünün verisiyle kalkıştan sonra 20 kereden fazla devreye girdi. Pilotlar her seferinde burnu kaldırdı, ancak sonunda uçak Java Denizi\'ne düştü. Beş ay sonra Ethiopian 302\'de benzer bir kaza yaşandı.',
-      lesson: '737 MAX dünya genelinde yaklaşık 20 ay uçuştan men edildi. MCAS iki sensörü karşılaştıracak ve yalnızca bir kez devreye girecek şekilde yeniden tasarlandı; pilotlara simülatör eğitimi zorunlu oldu ve sertifikasyon süreçleri sorgulandı.',
-      v: { t: 'dia', n: 'mcas' },
-      swiss: ['Tek sensöre güvenen tasarım', 'El kitabında yer almayan sistem', 'Önceki uçuşun uyarılarının çözülmemesi', 'Tekrar tekrar devreye giren trim']
-    }
-  },
-  {
-    id: 'c16', era: '1950\'ler', title: 'Kare Pencereler', outcome: 'fatal',
-    aircraft: 'Dünyanın ilk jet yolcu uçağı', phase: 'Tırmanış',
-    brief: 'Dünyanın ilk jet yolcu uçağı hizmete gireli iki yıl olmuş; yolcular tarihte ilk kez fırtınaların üzerinden sarsıntısız uçuyor. Ancak birkaç ay arayla iki uçak da Akdeniz üzerinde tırmanış sırasında kayboluyor. Birinin telsiz yayını cümlenin ortasında kesilmiş.',
-    clues: [
-      { k: 'enkaz', t: 'Denizden çıkarılan enkaz', x: 'Donanma dalgıçları enkazın büyük kısmını çıkardı; parçalar bir hangarda iskelet üzerinde yeniden birleştirildi. Gövde tavanında, küçük bir anten penceresinin köşesinden başlayan bir kırılma hattı görülüyor.' },
-      { k: 'belge', t: 'Su tankı testi', x: 'Bir başka uçak dev bir su tankına yerleştirilip binlerce kez basınçlandırılıp boşaltıldı. Birkaç bin döngü sonra gövde bir pencere köşesinden çatlayarak yarıldı.' },
-      { k: 'belge', t: 'Tasarım notu', x: 'Bu uçak, döneminin pervaneli uçaklarına göre çok daha yüksek irtifada ve çok daha büyük bir basınç farkıyla uçuyordu. Gövde kaplaması inceydi ve pencere açıklıklarının köşeleri keskindi.' },
-      { k: 'tanik', t: 'İlk şüpheler', x: 'İlk kazadan sonra sabotaj ve motor yangını ihtimalleri araştırıldı, motorlara ek korumalar takıldı ve uçuşlara yeniden başlandı. Motorlarda yangın izine rastlanmadı.' }
-    ],
-    causes: ['Basınç döngülerinin keskin köşelerde biriktirdiği metal yorgunluğu', 'Motor yangınının kanatları eritmesi', 'Fırtınada yıldırım çarpması', 'Sabotaj amaçlı yerleştirilen bombalar'],
-    chain: ['Uçak yüksek irtifada büyük basınç farkıyla uçar', 'Her uçuşta keskin köşelerde gerilim yığılır', 'Görünmeyen yorgunluk çatlakları büyür', 'Tırmanışta gövde aniden yarılır', 'Su tankı testleri sırrı çözer'],
-    ident: ['de Havilland Comet kazaları (1954)', 'Aloha Airlines 243 (1988)', 'Lockheed Electra kazaları (1959-60)', 'China Airlines 611 (2002)'],
-    reveal: {
-      name: 'de Havilland Comet: BOAC 781 ve South African Airways 201', when: 'Ocak ve Nisan 1954 · Elba ve Napoli açıkları', toll: '56 ölü (iki kaza) · kurtulan yok',
-      story: 'İki Comet de tırmanış sırasında metal yorgunluğu nedeniyle havada parçalandı. Farnborough\'daki Kraliyet Havacılık Kuruluşu\'nun su tankı testleri, çatlakların keskin köşeli açıklıklardan başladığını kanıtladı. Bu soruşturma, havacılık tarihinin ilk büyük bilimsel kaza incelemelerinden biri oldu.',
-      lesson: 'Yuvarlak köşeli pencereler, "hasar toleranslı" yapı tasarımı ve tam ölçekli yorgunluk testleri standart hale geldi. Comet yeniden tasarlandı, ancak jet çağının liderliği Boeing 707\'ye geçti.',
-      v: { t: 'dia', n: 'window' },
-      swiss: ['Yorgunluğu bilinmeyen yeni teknoloji', 'Keskin köşeli açıklıklar', 'İnce gövde kaplaması', 'Yanlış ilk teşhis: yangın ve sabotaj']
+      name: 'Japan Airlines 123', when: '12 Ağustos 1985 · Osutaka Dağı, Japonya', toll: '520 ölü · 4 kurtulan',
+      chapters: [
+        ['Obon', '12 Ağustos 1985, Japonya\'da ataların anıldığı Obon döneminin başı. Tokyo Haneda\'dan Osaka\'ya giden Japan Airlines 123\'te 509 yolcu ve 15 ekip üyesi vardı. Uçak, kısa iç hat seferleri için çok sayıda yolcu taşıyacak şekilde üretilmiş bir Boeing 747SR\'ydi. Yedi yıl önce, 1978\'de Osaka\'da sert bir inişte kuyruğunu piste sürtmüş ve onarılmıştı.'],
+        ['Patlama', 'Kalkıştan on iki dakika sonra, 24.000 feet\'e yaklaşırken arkadan bir patlama sesi geldi. Arka basınç perdesi yırtılmıştı; basınçlı kabin havası kuyruk konisine boşaldı ve dikey kuyruğun büyük kısmını kopardı. Dört hidrolik sistemin hepsi boşaldı. Kaptan Masami Takahama ve ekibi artık ne dümene, ne kanatçıklara, ne de irtifa dümenine hükmedebiliyordu.'],
+        ['32 Dakika', 'Uçak bir burnunu kaldırıp bir indirerek dalgalandı, iki yana yalpaladı. Ekip yalnızca motorların gücünü değiştirerek uçağı yönlendirmeye çalıştı; iniş takımlarını bile yedek sistemle indirdiler. Bazı yolcular, sarsılan kabinde ailelerine veda notları yazdı. 32 dakikalık mücadelenin sonunda uçak Gunma\'daki Osutaka Dağı\'nın sırtlarına çarptı. Tek uçaklı en ölümcül kaza buydu.'],
+        ['Dört Kurtulan', 'Kaza yeri gece belirlendi, ama kurtarma ekipleri ancak ertesi sabah ulaşabildi. Enkazdan dört kişi canlı çıkarıldı; aralarında izinli bir kabin görevlisi ve 12 yaşında bir kız çocuğu vardı. Soruşturma, 1978 onarımında ek plakasının tek parça yerine iki parça kullanıldığını ve perdenin yedi yıl boyunca binlerce basınç döngüsünde yavaş yavaş çatladığını ortaya koydu.']
+      ],
+      lesson: 'Onarım kalite kontrolleri ve basınç perdesi tasarımları gözden geçirildi; 747\'lere hidrolik sıvı kaybını sınırlayan önlemler eklendi. Kurtarma ekiplerinin geç ulaşması, gece arama-kurtarma hazırlığı tartışmalarını başlattı.',
+      v: { t: 'big', val: '32 dk', lbl: 'KUMANDASIZ UÇUŞ', sub: 'Perdenin yırtılmasından kazaya kadar geçen süre', color: 'amber' },
+      swiss: ['Yıllar önceki hatalı onarım', 'Muayenede görünmeyen bölge', 'Tüm hidrolik hatlarının kuyruktan geçmesi', 'Kumandasız kalan uçak']
     }
   }
 );
