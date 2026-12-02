@@ -77,11 +77,11 @@
     [130, 240, 350, 460].forEach((x, i) => {
       g += `<path d="M${x} 40 L${x + 44} 22 L${x + 44} 200 L${x} 218 Z" fill="${C.amber}" fill-opacity="${0.92 - i * 0.08}"/>`;
       holes[i].forEach(([y, r]) => { g += `<ellipse cx="${x + 22}" cy="${y + 10}" rx="${r * 0.7}" ry="${r}" fill="${C.bg}"/>`; });
-      g += T(x + 22, 238, labels[i], { size: 11.5, fill: C.muted, anchor: 'middle', max: 15, lh: 13 });
+      g += T(x + 22, 238, labels[i], { size: 11.5, fill: C.muted, anchor: 'middle', max: 17, lh: 13 });
     });
     g += A(30, 130, 600, 130, C.red, 3);
     g += T(30, 116, 'Tehlike', { size: 13, fill: C.muted }) + T(606, 116, 'KAZA', { size: 15, fill: C.red, anchor: 'end', weight: 700, font: V.COND, ls: 1 });
-    return S(640, 270, g, 'İsviçre peyniri modeli');
+    return S(640, 284, g, 'İsviçre peyniri modeli');
   };
 
   D.blackbox = () => {

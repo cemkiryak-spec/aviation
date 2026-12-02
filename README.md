@@ -25,6 +25,18 @@ Kurulum gerekmez. `index.html` dosyasını bir tarayıcıda açmanız yeterli. Y
 
 Her cevaptan sonra (doğru, yanlış, süre dolması veya çekilme) doğru cevap, açıklama ve varsa "Biliyor muydunuz?" notu gösterilir. Soruların yarısından fazlasında konuyu anlatan bir görsel vardır: zaman çizelgeleri, uçak siluetleri, karşılaştırma grafikleri ve kaza mekanizmalarını gösteren diyagramlar (Tenerife pist düzeni, pitot buzlanması, MCAS, TCAS çelişkisi, rüzgâr kesmesi, derin stall, İsviçre peyniri modeli vb.). Tüm görseller kod içinde SVG olarak çizilir; dışarıdan resim yüklenmez.
 
+## Kaza Kırım Masası (dedektif modu)
+
+Başlangıç ekranındaki **Kaza Kırım Masası** kartından açılır. Oyuncu bir kaza müfettişidir; masasında isimleri ve tarihleri karartılmış **16 gerçek kaza dosyası** vardır (Tenerife, AF447, Gimli Planörü, Hudson, BA9, Aloha 243, THY 981, JAL 123, Überlingen, Eastern 401, Helios 522, United 232, Air Transat 236, Kegworth, Lion Air 610, Comet).
+
+1. **Delilleri aç.** Her dosyada 4–5 delil kartı var: kokpit ses kaydı (CVR) dökümleri daktiloyla yazılır, uçuş verisi (FDR) grafiklere dönüşür; ayrıca telsiz kayıtları, enkaz, bakım, meteoroloji ve tanık ifadeleri. Bütçe 60 puan; ilk delil ücretsiz, sonrakiler 10'ar puan. Bazı deliller yanlış ize sürükler.
+2. **Raporu yaz.** Olası sebebi seç (+100) ve olay zincirini dokunarak sıraya diz (doğru yerdeki her olay +15).
+3. **Kazayı tanı.** İsteğe bağlı: hangi kaza olduğunu tahmin et (+50).
+
+Rapor yayımlanınca dosya "KAPANDI" damgasıyla açılır: gerçek adı, tarihi, can kaybı ya da kurtulanlar, ne olduğu, doğru olay zinciri, kazaya özel İsviçre peyniri diyagramı ve **bu kazadan sonra havacılıkta neyin değiştiği**. Puanlar müfettiş rütbesini yükseltir (Stajyer Müfettiş → Kaza Kırım Efsanesi) ve yedi rozet kazanılabilir. Her dosyanın en iyi puanı saklanır; dosyalar yeniden açılabilir.
+
+CVR dökümleri kamuya açık kayıtlardan Türkçeye çevrilip kısaltılmıştır; FDR grafikleri şematiktir.
+
 ## Tekrarsız sorular
 
 Görülen sorular tarayıcının yerel deposunda (`localStorage`) tutulur ve havuz bitene kadar aynı soru tekrar gelmez. Aynı oyunda aynı konudan iki soru (örneğin Tenerife hakkında iki soru) çıkmaz. Havuz tükenince otomatik olarak sıfırlanır; başlangıç ekranından elle de sıfırlanabilir. Mevcut havuzla yaklaşık 12 tam oyun tekrarsız oynanabilir.
@@ -41,6 +53,9 @@ js/visuals.js              Zaman çizelgesi, grafik ve uçak silueti çizimi
 js/diagrams-a.js / -b.js   Açıklama diyagramları
 js/phone.js                Telefon jokeri kişileri ve cevap modeli
 js/game.js                 Oyun akışı, jokerler, süre, sonuç ekranı
+js/cases-1.js / -2.js      Kaza Kırım Masası dosyaları
+js/investigation.js        Kaza Kırım Masası: deliller, rapor, puan, rütbe, rozet
+css/investigation.css      Kaza Kırım Masası görünümü
 tests/validate.js          Soru havuzu ve görseller için doğrulama
 ```
 

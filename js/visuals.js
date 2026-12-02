@@ -118,6 +118,34 @@
     return svg(W, H, g, `${s.a} - ${s.b} rotası`);
   }
 
+  /* ---------- FDR (uçuş veri kaydı) — şematik, ölçeksiz zaman grafiği ---------- */
+  function fdr(s) {
+    const W = 640, H = 262, x0 = 40, x1 = 620, y0 = 36, y1 = 196;
+    const X = t => (x0 + t * (x1 - x0)).toFixed(1), Y = v => (y1 - v * (y1 - y0)).toFixed(1);
+    let g = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${C.panel}"/>`;
+    [.25, .5, .75].forEach(v => { g += `<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="${C.bezel}"/>`; });
+    for (let t = .1; t < 1; t += .1) g += `<line x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y1}" stroke="${C.bezel}" stroke-dasharray="2 4"/>`;
+    (s.marks || []).forEach((m, i) => {
+      const x = X(m[0]), anchor = m[0] > .8 ? 'end' : m[0] < .15 ? 'start' : 'middle';
+      g += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${C.fg}" stroke-opacity=".5" stroke-dasharray="5 4"/>`;
+      g += text(x, i % 2 ? 26 : 14, m[1], { size: 11.5, fill: C.fg, anchor, weight: 600 });
+    });
+    (s.series || []).forEach(se => {
+      const pts = se.p.map(([t, v]) => `${X(t)},${Y(v)}`).join(' ');
+      g += `<polyline points="${pts}" fill="none" stroke="${C[se.c] || C.cyan}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+    g += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="${C.line}"/>`;
+    let lx = x0;
+    (s.series || []).forEach(se => {
+      g += `<rect x="${lx}" y="216" width="14" height="4" fill="${C[se.c] || C.cyan}"/>`;
+      g += text(lx + 20, 222, se.n, { size: 12, fill: C.fg });
+      lx += 34 + se.n.length * 7;
+    });
+    g += text(x0, 250, 'Şematik gösterim · ölçeksiz', { size: 11, fill: C.faint });
+    g += text(x1, 250, 'zaman →', { size: 11, fill: C.faint, anchor: 'end' });
+    return svg(W, H, g, 'Uçuş veri kaydı grafiği');
+  }
+
   /* ---------- Uçak siluetleri (yandan görünüş) ---------- */
   function pod(x, bot) {
     return `<rect x="${x + 18}" y="${bot - 5}" width="22" height="9" fill="${C.body2}"/>` +
@@ -310,6 +338,7 @@
         else if (spec.t === 'big') out = big(spec);
         else if (spec.t === 'bars') out = bars(spec);
         else if (spec.t === 'route') out = route(spec);
+        else if (spec.t === 'fdr') out = fdr(spec);
         else if (spec.t === 'plane') out = plane(spec);
         else if (spec.t === 'dia' && api.dia[spec.n]) out = api.dia[spec.n](spec);
       } catch (e) { out = ''; }
@@ -320,7 +349,7 @@
       if (!spec) return false;
       if (spec.t === 'dia') return !!api.dia[spec.n];
       if (spec.t === 'plane') return !!planes[spec.k];
-      return ['timeline', 'big', 'bars', 'route'].includes(spec.t);
+      return ['timeline', 'big', 'bars', 'route', 'fdr'].includes(spec.t);
     }
   };
   window.KKVisuals = api;

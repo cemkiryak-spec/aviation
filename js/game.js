@@ -105,7 +105,7 @@
 
   /* ---------- Ekranlar ---------- */
   function show(id) {
-    ['#screen-start', '#screen-game', '#screen-end'].forEach(s => { $(s).hidden = s !== id; });
+    $$('.screen').forEach(s => { s.hidden = '#' + s.id !== id; });
     $('#btn-home').hidden = id === '#screen-start';
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -596,5 +596,5 @@
   document.documentElement.lang = 'tr';
   bind();
   renderStart();
-  window.KKGame = { get state() { return S; }, questions: QUESTIONS };
+  window.KKGame = { get state() { return S; }, questions: QUESTIONS, show, renderStart };
 })();

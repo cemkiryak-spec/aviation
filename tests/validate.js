@@ -4,12 +4,45 @@
 const path = require('path');
 global.window = {};
 const js = f => require(path.join(__dirname, '..', 'js', f));
-['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js'].forEach(js);
+['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js', 'cases-1.js', 'cases-2.js'].forEach(js);
 
-const Q = window.KK_QUESTIONS, V = window.KKVisuals, PH = window.KKPhone;
+const Q = window.KK_QUESTIONS, V = window.KKVisuals, PH = window.KKPhone, CASES = window.KK_CASES;
 const CATS = ['kaza', 'oncu', 'tip', 'tek', 'ops', 'tr', 'askeri'];
 const errors = [];
 const err = (q, m) => errors.push(`${q && q.id ? q.id : '?'}: ${m}`);
+
+// Kaza Kırım Masası dosyaları
+const KINDS = ['cvr', 'fdr', 'atc', 'enkaz', 'bakim', 'hava', 'tanik', 'belge', 'radar'];
+const caseIds = new Set();
+CASES.forEach(c => {
+  if (caseIds.has(c.id)) err(c, 'tekrarlanan dosya id');
+  caseIds.add(c.id);
+  ['era', 'title', 'aircraft', 'phase', 'brief'].forEach(k => { if (!c[k]) err(c, k + ' eksik'); });
+  if (!['fatal', 'survived'].includes(c.outcome)) err(c, 'geçersiz sonuç');
+  if (!Array.isArray(c.clues) || c.clues.length < 4) err(c, 'en az 4 delil olmalı');
+  (c.clues || []).forEach(cl => {
+    if (!KINDS.includes(cl.k)) err(c, 'bilinmeyen delil türü ' + cl.k);
+    if (!cl.t) err(c, 'delil başlığı eksik');
+    if (!cl.x && !cl.l) err(c, 'delil içeriği eksik: ' + cl.t);
+    if (cl.l && !cl.l.every(r => Array.isArray(r) && r.length === 2 && r[1])) err(c, 'döküm satırı bozuk: ' + cl.t);
+    if (cl.v) { const h = V.render(cl.v); if (!h.includes('<svg') || /NaN|undefined/.test(h)) err(c, 'delil görseli bozuk: ' + cl.t); }
+    // Delil, kazanın adını doğrudan vermemeli
+    const blob = (cl.x || '') + (cl.l || []).map(r => r.join(' ')).join(' ');
+    const name = c.ident[0].split(/[:(]/)[0].trim();
+    if (name.length > 4 && blob.includes(name)) err(c, 'delil kazanın adını veriyor: ' + name);
+  });
+  [['causes', 4], ['ident', 4]].forEach(([k, n]) => {
+    if (!Array.isArray(c[k]) || c[k].length !== n) err(c, `${k} ${n} şık olmalı`);
+    else if (new Set(c[k]).size !== n) err(c, `${k} şıkları tekrarlanıyor`);
+  });
+  if (!Array.isArray(c.chain) || c.chain.length < 4 || c.chain.length > 5) err(c, 'olay zinciri 4-5 adım olmalı');
+  else if (new Set(c.chain).size !== c.chain.length) err(c, 'olay zinciri tekrarlanıyor');
+  const r = c.reveal || {};
+  ['name', 'when', 'toll', 'story', 'lesson'].forEach(k => { if (!r[k]) err(c, 'reveal.' + k + ' eksik'); });
+  if (!r.v || !V.has(r.v)) err(c, 'reveal görseli geçersiz');
+  if (!Array.isArray(r.swiss) || r.swiss.length !== 4) err(c, 'swiss 4 etiket olmalı');
+  else r.swiss.forEach(l => { if (V.wrap(l, 17).length > 3) err(c, 'swiss etiketi çok uzun: ' + l); });
+});
 
 const ids = new Set();
 Q.forEach(q => {
@@ -80,6 +113,7 @@ const withVis = Q.filter(q => q.v).length;
 console.log(`Soru: ${Q.length} (kolay ${byLvl[0]}, orta ${byLvl[1]}, zor ${byLvl[2]}) · görselli ${withVis}`);
 console.log(`Kategoriler: ${byCat}`);
 console.log(`Telefon kişileri: ${PH.people.length} · diyagram: ${Object.keys(V.dia).filter(k => !k.startsWith('_')).length} · uçak siluetleri: ${Object.keys(V.planes).length}`);
+console.log(`Kaza Kırım Masası: ${CASES.length} dosya, ${CASES.reduce((a, c) => a + c.clues.length, 0)} delil`);
 console.log(`Tekrarsız tam oyun kapasitesi (en dar seviyeye göre): ~${Math.floor(Math.min(...byLvl) / 5)} oyun`);
 if (errors.length) { console.error('\nHATALAR:\n' + errors.join('\n')); process.exit(1); }
 console.log('Tüm kontroller geçti.');
