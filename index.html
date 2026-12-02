@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kara Kutu Yarışması</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Havacılık tarihi üzerine Türkçe bilgi yarışması: 15 soru, 4 joker, her sorudan sonra açıklama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Saira+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><rect x="3" y="7" width="26" height="18" rx="2" style="fill:var(--orange)"/><rect x="3" y="7" width="26" height="4" style="fill:var(--orange-deep)"/><circle cx="9" cy="18" r="2.2" style="fill:var(--ink)"/><rect x="14" y="16" width="11" height="1.6" style="fill:var(--ink)"/><rect x="14" y="19" width="8" height="1.6" style="fill:var(--ink)"/></svg>
+    </span>
+    <span class="brand-text"><b>KARA KUTU</b><small>Havacılık Tarihi Yarışması</small></span>
+  </div>
+  <div class="topbar-actions">
+    <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" title="Sesi aç/kapat">
+      <span class="snd-on">SES: AÇIK</span><span class="snd-off">SES: KAPALI</span>
+    </button>
+    <button id="btn-home" class="icon-btn" type="button" hidden>ANA EKRAN</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- BAŞLANGIÇ EKRANI -->
+  <section id="screen-start" class="screen start">
+    <div class="start-hero">
+      <p class="eyebrow">UÇUŞ ÖNCESİ BRİFİNG</p>
+      <h1>Kara Kutu</h1>
+      <p class="lede">Wright kardeşlerden 737 MAX'e, Tenerife'den Hudson'a: havacılık tarihinin kazaları, öncüleri, uçakları ve dönüm noktaları. 15 soruyu bil, 41.000 feet'e tırman, <strong>1.000.000 ₺</strong> kazan.</p>
+    </div>
+
+    <div class="start-grid">
+      <form id="start-form" class="panel start-form" autocomplete="off">
+        <label for="player-name" class="field-label">Yarışmacı adı</label>
+        <input id="player-name" name="player-name" type="text" maxlength="24" placeholder="Adınız (boş bırakılabilir)">
+
+        <fieldset class="toggles">
+          <legend class="field-label">Ayarlar</legend>
+          <label class="switch"><input id="opt-timer" type="checkbox"><span>Süreli mod <em>(30 / 45 / 60 sn)</em></span></label>
+          <label class="switch"><input id="opt-confirm" type="checkbox" checked><span>"Son cevap mı?" onayı iste</span></label>
+        </fieldset>
+
+        <button class="btn btn-primary btn-wide" type="submit">Uçuşa Başla</button>
+        <p id="pool-note" class="pool-note"></p>
+      </form>
+
+      <div class="panel rules">
+        <h2>Kurallar</h2>
+        <ol class="rules-list">
+          <li><b>15 soru</b>, her doğru cevap bir sonraki irtifaya çıkarır.</li>
+          <li><b>5. soru (10.000 ₺)</b> ve <b>10. soru (100.000 ₺)</b> güvenli irtifadır; yanlış cevapta buradan aşağı düşmezsiniz.</li>
+          <li>İstediğiniz an <b>çekilip</b> kazandığınızı alabilirsiniz.</li>
+          <li>Her cevaptan sonra doğru/yanlış fark etmeksizin <b>açıklama</b> ve gerekirse <b>görsel</b> gelir.</li>
+          <li>Görülen sorular kaydedilir; havuz bitene kadar <b>aynı soru tekrar gelmez</b>.</li>
+        </ol>
+        <h3>Jokerler</h3>
+        <ul class="joker-list">
+          <li><span class="jk">50:50</span><span>İki yanlış şıkkı kaldırır.</span></li>
+          <li><span class="jk">TEL</span><span>Her seferinde farklı uzmanlardan birini arayın; 30 saniyeniz var.</span></li>
+          <li><span class="jk">SEY</span><span>Seyirci oylaması.</span></li>
+          <li><span class="jk">×2</span><span><b>Çift Cevap</b>: 7. soruyu geçince açılır. İki tahmin hakkı verir; kullandıktan sonra çekilemezsiniz.</span></li>
+        </ul>
+        <div id="stats" class="stats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OYUN EKRANI -->
+  <section id="screen-game" class="screen game" hidden>
+    <div class="game-main">
+      <div class="hud">
+        <div class="lifelines" role="group" aria-label="Jokerler">
+          <button class="ll" id="ll-fifty" type="button" title="Yarı Yarıya"><span class="ll-ico">50:50</span><span class="ll-lbl">Yarı Yarıya</span></button>
+          <button class="ll" id="ll-phone" type="button" title="Telefon"><span class="ll-ico">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>
+          </span><span class="ll-lbl">Telefon</span></button>
+          <button class="ll" id="ll-audience" type="button" title="Seyirci"><span class="ll-ico">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="12" width="4" height="9" fill="currentColor"/><rect x="10" y="5" width="4" height="16" fill="currentColor"/><rect x="17" y="9" width="4" height="12" fill="currentColor"/></svg>
+          </span><span class="ll-lbl">Seyirci</span></button>
+          <button class="ll" id="ll-double" type="button" title="Çift Cevap"><span class="ll-ico">×2</span><span class="ll-lbl">Çift Cevap</span><span class="ll-lock" aria-hidden="true">8. soruda açılır</span></button>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="ro-lbl">SORU</span><span class="ro-val" id="ro-qnum">1/15</span></div>
+          <div class="readout"><span class="ro-lbl">HEDEF</span><span class="ro-val" id="ro-prize">1.000 ₺</span></div>
+          <div class="readout ro-timer" id="ro-timer-wrap" hidden><span class="ro-lbl">SÜRE</span><span class="ro-val" id="ro-timer">30</span></div>
+        </div>
+      </div>
+
+      <div class="question-panel panel" id="question-panel">
+        <div class="q-meta"><span class="chip" id="q-cat">Kategori</span><span class="q-diff" id="q-diff"></span></div>
+        <p class="q-text" id="q-text">Soru yükleniyor…</p>
+        <p class="q-status" id="q-status" aria-live="polite"></p>
+      </div>
+
+      <div class="answers" id="answers" role="group" aria-label="Cevap şıkları"></div>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="btn-walk" type="button">Çekil</button>
+        <button class="btn btn-primary" id="btn-lock" type="button" disabled>Son Cevap</button>
+      </div>
+    </div>
+
+    <aside class="ladder panel" aria-label="Ödül merdiveni">
+      <div class="ladder-head"><span>İRTİFA</span><span>ÖDÜL</span></div>
+      <ol class="ladder-list" id="ladder" reversed></ol>
+    </aside>
+  </section>
+
+  <!-- SONUÇ EKRANI -->
+  <section id="screen-end" class="screen end" hidden>
+    <div class="panel end-card">
+      <p class="eyebrow" id="end-eyebrow">UÇUŞ TAMAMLANDI</p>
+      <h2 id="end-title">Tebrikler</h2>
+      <p class="end-prize" id="end-prize">0 ₺</p>
+      <p class="end-msg" id="end-msg"></p>
+      <div class="end-actions">
+        <button class="btn btn-primary" id="btn-again" type="button">Yeni Uçuş</button>
+        <button class="btn btn-ghost" id="btn-end-home" type="button">Ana Ekran</button>
+      </div>
+    </div>
+    <div class="panel logbook">
+      <h3>Uçuş Kaydı</h3>
+      <ol class="log-list" id="log-list"></ol>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-box panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal-box"></div>
+</div>
+
+<script src="js/questions-kazalar.js"></script>
+<script src="js/questions-tarih.js"></script>
+<script src="js/questions-teknoloji.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/diagrams-a.js"></script>
+<script src="js/diagrams-b.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
