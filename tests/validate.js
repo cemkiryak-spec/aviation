@@ -4,49 +4,66 @@
 const path = require('path');
 global.window = {};
 const js = f => require(path.join(__dirname, '..', 'js', f));
-['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js', 'cases-1.js', 'cases-2.js', 'cases-3.js', 'cases-4.js'].forEach(js);
+['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js', 'cases-1.js', 'cases-2.js', 'cases-3.js', 'cases-4.js', 'cases-5.js', 'cases-6.js', 'cases-ext.js'].forEach(js);
 
 const Q = window.KK_QUESTIONS, V = window.KKVisuals, PH = window.KKPhone, CASES = window.KK_CASES;
 const CATS = ['kaza', 'oncu', 'tip', 'tek', 'ops', 'tr', 'askeri'];
 const errors = [];
 const err = (q, m) => errors.push(`${q && q.id ? q.id : '?'}: ${m}`);
 
-// Kaza Kırım Masası dosyaları
+// Kaza Kırım Masası dosyaları (havuzlar + genişletmeler; investigation.js ile aynı birleştirme)
 const KINDS = ['cvr', 'fdr', 'atc', 'enkaz', 'bakim', 'hava', 'tanik', 'belge', 'radar'];
+const EXT = window.KK_CASE_EXT || {};
+Object.keys(EXT).forEach(id => { if (!CASES.some(c => c.id === id)) errors.push(`genişletme bilinmeyen dosyaya ait: ${id}`); });
+CASES.forEach(c => {
+  const x = EXT[c.id];
+  if (!x) return;
+  c.alt = (c.alt || []).concat(x.alt || []);
+  c.clues = c.clues.concat(x.clues || []);
+  c.cause = c.cause.concat(x.cause || []);
+  c.factors = c.factors.concat(x.factors || []);
+  c.ident = c.ident.concat(x.ident || []);
+  if (x.interview && !c.interview) c.interview = x.interview;
+});
 const caseIds = new Set();
-const giveaway = [];
+let correctLongest = 0;
 CASES.forEach(c => {
   if (caseIds.has(c.id)) err(c, 'tekrarlanan dosya id');
   caseIds.add(c.id);
   ['era', 'title', 'aircraft', 'phase', 'prologue'].forEach(k => { if (!c[k]) err(c, k + ' eksik'); });
   if (!['fatal', 'survived'].includes(c.outcome)) err(c, 'geçersiz sonuç');
-  if (!Array.isArray(c.clues) || c.clues.length < 4) err(c, 'en az 4 delil olmalı');
+  if (!Array.isArray(c.alt) || !c.alt.length) err(c, 'başlık varyantı (alt) yok');
+  if (!Array.isArray(c.clues) || c.clues.length < 5) err(c, 'en az 5 delil olmalı');
   const name = c.ident[0].split(/[:(]/)[0].trim();
+  const leaks = t => name.length > 4 && String(t).includes(name);
   (c.clues || []).forEach(cl => {
     if (!KINDS.includes(cl.k)) err(c, 'bilinmeyen delil türü ' + cl.k);
     if (!cl.t) err(c, 'delil başlığı eksik');
     if (!cl.x && !cl.l) err(c, 'delil içeriği eksik: ' + cl.t);
     if (cl.l && !cl.l.every(r => Array.isArray(r) && r.length === 2 && r[1])) err(c, 'döküm satırı bozuk: ' + cl.t);
     if (cl.v) { const h = V.render(cl.v); if (!h.includes('<svg') || /NaN|undefined/.test(h)) err(c, 'delil görseli bozuk: ' + cl.t); }
-    const blob = (cl.x || '') + (cl.l || []).map(r => r.join(' ')).join(' ');
-    if (name.length > 4 && blob.includes(name)) err(c, 'delil kazanın adını veriyor: ' + name);
+    if (leaks((cl.x || '') + (cl.l || []).map(r => r.join(' ')).join(' '))) err(c, 'delil kazanın adını veriyor: ' + name);
   });
-  if (name.length > 4 && c.prologue.includes(name)) err(c, 'açılış kazanın adını veriyor');
+  if (leaks(c.prologue)) err(c, 'açılış kazanın adını veriyor');
+  [c.title].concat(c.alt || []).forEach(t => { if (leaks(t)) err(c, 'başlık kazanın adını veriyor: ' + t); });
+  const iv = c.interview;
+  if (!iv || !iv.who || !iv.intro || !Array.isArray(iv.qs) || iv.qs.length < 3 || iv.qs.some(q => !q[0] || !q[1])) err(c, 'sorgu eksik ya da bozuk');
+  else if (iv.qs.some(q => leaks(q[1]))) err(c, 'sorgu cevabı kazanın adını veriyor');
   if (!Array.isArray(c.key) || !c.key.length || c.key.some(k => !c.clues[k])) err(c, 'key geçersiz');
-  if (!Array.isArray(c.cause) || c.cause.length !== 4 || c.cause.some(o => !o[0] || !o[1])) err(c, 'cause 4 adet [metin, neden] olmalı');
+  if (!Array.isArray(c.cause) || c.cause.length < 4 || c.cause.some(o => !o[0] || !o[1])) err(c, 'cause havuzu en az 4 adet [metin, neden] olmalı');
   else {
-    if (new Set(c.cause.map(o => o[0])).size !== 4) err(c, 'cause şıkları tekrarlanıyor');
-    // Doğru cevap en uzun şık olarak belirgin biçimde öne çıkmamalı
+    if (new Set(c.cause.map(o => o[0])).size !== c.cause.length) err(c, 'cause şıkları tekrarlanıyor');
     const lens = c.cause.map(o => o[0].length), others = lens.slice(1);
-    if (lens[0] > Math.max(...others) * 1.25) giveaway.push(`${c.id}: doğru sebep diğerlerinden belirgin uzun (${lens[0]} / ${Math.max(...others)})`);
+    if (lens[0] > Math.max(...others) * 1.25) err(c, `doğru sebep diğerlerinden belirgin uzun (${lens[0]} / ${Math.max(...others)})`);
+    if (lens[0] === Math.max(...lens)) correctLongest++;
   }
-  if (!Array.isArray(c.factors) || c.factors.length !== 6) err(c, 'factors 6 adet olmalı');
+  if (!Array.isArray(c.factors)) err(c, 'factors yok');
   else {
-    if (c.factors.filter(f => f[1]).length !== 3) err(c, 'tam 3 gerçek faktör olmalı');
+    if (c.factors.filter(f => f[1]).length < 3 || c.factors.filter(f => !f[1]).length < 3) err(c, 'en az 3 gerçek ve 3 sahte faktör olmalı');
     if (c.factors.some(f => !f[0] || !f[2])) err(c, 'faktör metni ya da nedeni eksik');
-    if (new Set(c.factors.map(f => f[0])).size !== 6) err(c, 'faktörler tekrarlanıyor');
+    if (new Set(c.factors.map(f => f[0])).size !== c.factors.length) err(c, 'faktörler tekrarlanıyor');
   }
-  if (!Array.isArray(c.ident) || c.ident.length !== 4 || new Set(c.ident).size !== 4) err(c, 'ident 4 farklı şık olmalı');
+  if (!Array.isArray(c.ident) || c.ident.length < 4 || new Set(c.ident).size !== c.ident.length) err(c, 'ident en az 4 farklı şık olmalı');
   else if (c.ident.some(x => /\(\d{4}\)/.test(x))) err(c, 'kimlik şıklarında yıl olmamalı');
   if (!Array.isArray(c.chain) || c.chain.length !== 6) err(c, 'olay zinciri 6 adım olmalı');
   else if (new Set(c.chain).size !== c.chain.length) err(c, 'olay zinciri tekrarlanıyor');
@@ -57,7 +74,7 @@ CASES.forEach(c => {
   if (!Array.isArray(r.swiss) || r.swiss.length !== 4) err(c, 'swiss 4 etiket olmalı');
   else r.swiss.forEach(l => { if (V.wrap(l, 17).length > 3) err(c, 'swiss etiketi çok uzun: ' + l); });
 });
-giveaway.forEach(g => errors.push(g));
+if (correctLongest > CASES.length / 3) errors.push(`doğru sebep ${correctLongest}/${CASES.length} dosyada havuzun en uzun şıkkı; çok belirgin`);
 
 const ids = new Set();
 Q.forEach(q => {
@@ -128,7 +145,7 @@ const withVis = Q.filter(q => q.v).length;
 console.log(`Soru: ${Q.length} (kolay ${byLvl[0]}, orta ${byLvl[1]}, zor ${byLvl[2]}) · görselli ${withVis}`);
 console.log(`Kategoriler: ${byCat}`);
 console.log(`Telefon kişileri: ${PH.people.length} · diyagram: ${Object.keys(V.dia).filter(k => !k.startsWith('_')).length} · uçak siluetleri: ${Object.keys(V.planes).length}`);
-console.log(`Kaza Kırım Masası: ${CASES.length} dosya, ${CASES.reduce((a, c) => a + c.clues.length, 0)} delil, ${CASES.reduce((a, c) => a + c.reveal.chapters.reduce((b, ch) => b + ch[1].split(/\s+/).length, 0) + c.prologue.split(/\s+/).length, 0).toLocaleString('tr-TR')} kelime hikâye`);
+console.log(`Kaza Kırım Masası: ${CASES.length} dosya, ${CASES.reduce((a, c) => a + c.cause.length + c.factors.length + c.ident.length, 0)} havuz şıkkı, ${CASES.reduce((a, c) => a + (c.interview ? c.interview.qs.length : 0), 0)} sorgu sorusu, ${CASES.reduce((a, c) => a + c.clues.length, 0)} delil, ${CASES.reduce((a, c) => a + c.reveal.chapters.reduce((b, ch) => b + ch[1].split(/\s+/).length, 0) + c.prologue.split(/\s+/).length, 0).toLocaleString('tr-TR')} kelime hikâye`);
 console.log(`Tekrarsız tam oyun kapasitesi (en dar seviyeye göre): ~${Math.floor(Math.min(...byLvl) / 5)} oyun`);
 if (errors.length) { console.error('\nHATALAR:\n' + errors.join('\n')); process.exit(1); }
 console.log('Tüm kontroller geçti.');

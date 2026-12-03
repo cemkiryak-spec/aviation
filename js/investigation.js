@@ -1,33 +1,72 @@
 /* Kara Kutu — Kaza Kırım Masası: isimleri karartılmış gerçek kaza dosyalarını delillerle çözme modu.
-   Rapor beş adımdan oluşur: asıl sebep, dayanak delil, katkı faktörleri, olay zinciri ve (isteğe bağlı) kimlik. */
+   Her girişte dosya sırası, numaralar ve başlıklar değişir. Her açılışta görünen deliller, sebep/faktör/kimlik
+   şıkları havuzdan yeniden seçilir ve dosyaya rastgele bir koşul verilir. Rapor beş adımdır:
+   asıl sebep, dayanak delil, katkı faktörleri, olay zinciri ve (isteğe bağlı) kimlik. */
 (function () {
   'use strict';
 
   const $ = s => document.querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const CASES = window.KK_CASES || [];
+  const EXT = window.KK_CASE_EXT || {};
   const V = window.KKVisuals;
   const esc = s => V.esc(s);
   const KEY = 'kk_inv2';
   const P = { budget: 60, cost: 10, cause: 100, cite: 40, factor: 25, factorBad: 15, chain: 10, ident: 50, hint: 20 };
   const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // İlk 16 dosyanın genişletmelerini havuzlara ekle (key sıraları korunur; ek deliller sona eklenir).
+  CASES.forEach(c => {
+    const x = EXT[c.id];
+    if (!x || c._merged) return;
+    c.alt = (c.alt || []).concat(x.alt || []);
+    c.clues = c.clues.concat(x.clues || []);
+    c.cause = c.cause.concat(x.cause || []);
+    c.factors = c.factors.concat(x.factors || []);
+    c.ident = c.ident.concat(x.ident || []);
+    if (x.interview && !c.interview) c.interview = x.interview;
+    c._merged = true;
+  });
+
   const store = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama kapalı olabilir */ } }
   };
-  const load = () => { const d = store.get(KEY, null) || {}; return { best: d.best || {}, badges: d.badges || [], intro: !!d.intro }; };
+  const load = () => { const d = store.get(KEY, null) || {}; return { best: d.best || {}, badges: d.badges || [], intro: !!d.intro, daily: d.daily || null }; };
   const save = st => store.set(KEY, st);
   const total = st => Object.keys(st.best).reduce((a, k) => a + st.best[k], 0);
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   const range = n => Array.from({ length: n }, (_, i) => i);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-  const RANKS = [[0, 'Stajyer Müfettiş'], [700, 'Müfettiş Yardımcısı'], [1600, 'Müfettiş'], [2600, 'Kıdemli Müfettiş'], [3600, 'Baş Müfettiş'], [4600, 'Kaza Kırım Efsanesi']];
+  // Rütbe eşikleri dosya sayısıyla ölçeklenir (dosya başına ~330 puan alınabilir).
+  const RANK_NAMES = ['Stajyer Müfettiş', 'Müfettiş Yardımcısı', 'Müfettiş', 'Kıdemli Müfettiş', 'Baş Müfettiş', 'Kaza Kırım Efsanesi'];
+  const RANK_FRAC = [0, .08, .2, .36, .54, .72];
+  const RANKS = RANK_NAMES.map((n, i) => [Math.round(CASES.length * 330 * RANK_FRAC[i] / 50) * 50, n]);
   function rankOf(p) {
     let i = 0;
     RANKS.forEach((r, k) => { if (p >= r[0]) i = k; });
     return { name: RANKS[i][1], min: RANKS[i][0], next: RANKS[i + 1] || null };
   }
+
+  // Dosya koşulları: her açılışta biri seçilir (ağırlıklı).
+  const MODS = [
+    { id: 'std', w: 4, name: 'Standart dosya', desc: 'Olağan koşullar. Bütçe 60 puan.' },
+    { id: 'butce', w: 2, name: 'Kısıtlı bütçe', desc: 'Bütçe yalnızca 30 puan. Sebebi bulursan +40 bonus.', bonus: 40 },
+    { id: 'basin', w: 2, name: 'Basın kapıda', desc: 'Raporu 6 dakika içinde yayımlar ve sebebi bulursan +50 bonus.', bonus: 50, time: 360 },
+    { id: 'kayip', w: 2, name: 'Kayıp evrak', desc: 'Delillerden biri arşivde kayboldu. Sebebi bulursan +30 bonus.', bonus: 30 },
+    { id: 'tanik', w: 2, name: 'Konuşkan tanık', desc: 'Sorguda bir soru fazla sorabilirsin.' }
+  ];
+  function pickMod() { const bag = []; MODS.forEach(m => { for (let i = 0; i < m.w; i++) bag.push(m); }); return pick(bag); }
+  // Günün acil dosyası: tarihten türetilir, herkes için aynı gün aynı dosya.
+  function dailyId() {
+    const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return CASES[h % CASES.length].id;
+  }
+  const todayKey = () => new Date().toISOString().slice(0, 10);
 
   const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
@@ -40,18 +79,23 @@
     tanik: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
     belge: ic('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),
     radar: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-5"/>'),
+    sorgu: ic('<path d="M4 5h16v10H9l-5 4z"/><path d="M9 9h6M9 12h4"/>'),
     star: ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
     heart: ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
     box: ic('<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'),
     five: ic('<path d="M16 4H9l-1 7a5 5 0 1 1-1 7"/>'),
     layers: ic('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     lamp: ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),
-    book: ic('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>')
+    book: ic('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>'),
+    clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    siren: ic('<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6.5l1.4 1.4M19.5 6.5l-1.4 1.4"/>'),
+    coin: ic('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/>')
   };
   const KINDS = {
     cvr: ['CVR', 'Kokpit ses kaydı'], fdr: ['FDR', 'Uçuş veri kaydı'], atc: ['ATC', 'Telsiz ve kule kaydı'],
     enkaz: ['ENKAZ', 'Enkaz incelemesi'], bakim: ['BAKIM', 'Bakım kayıtları'], hava: ['METEO', 'Meteoroloji'],
-    tanik: ['TANIK', 'Tanık ifadesi'], belge: ['BELGE', 'Belge ve tasarım dosyası'], radar: ['RADAR', 'Radar ve rota kaydı']
+    tanik: ['TANIK', 'Tanık ifadesi'], belge: ['BELGE', 'Belge ve tasarım dosyası'], radar: ['RADAR', 'Radar ve rota kaydı'],
+    sorgu: ['SORGU', 'Tanık sorgusu']
   };
   const BADGES = {
     kartal: ['Kartal Göz', 'Sebebi ve kilit delili en fazla 3 delille buldun', ICON.enkaz],
@@ -59,7 +103,11 @@
     katman: ['Katman Avcısı', 'Üç katkı faktörünün üçünü de buldun', ICON.layers],
     kronolog: ['Kronolog', 'Olay zincirini kusursuz sıraladın', ICON.fdr],
     hafiza: ['Dosya Hafızası', 'Kazayı adıyla tanıdın', ICON.book],
+    sorgu: ['Sorgu Odası', 'Bir tanığı sorgulayıp sebebi buldun', ICON.sorgu],
     yalniz: ['Tek Başına', 'İpucu almadan sebebi buldun', ICON.lamp],
+    saat: ['Son Dakika', 'Basın beklerken süre dolmadan doğru raporu yayımladın', ICON.clock],
+    tasarruf: ['Kıt Kanaat', 'Kısıtlı bütçeyle sebebi buldun', ICON.coin],
+    acil: ['Acil Müdahale', 'Günün acil dosyasını doğru çözdün', ICON.siren],
     kusursuz: ['Kusursuz Rapor', 'Her adım doğru, ipucu yok', ICON.star],
     mutlu: ['Mutlu Son', 'Herkesin kurtulduğu bir dosyayı çözdün', ICON.heart],
     seri: ['Seri Müfettiş', '5 dosya kapattın', ICON.five],
@@ -90,14 +138,16 @@
       stamp: () => play(() => { tone(120, 0, .25, 'sine', .25, 50); tone(260, 0, .06, 'square', .06); }),
       good: () => play(() => [523, 659, 784, 1047].forEach((f, i) => tone(f, .15 + i * .09, .3, 'triangle', .1))),
       promo: () => play(() => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .3 + i * .1, .4, 'triangle', .1))),
-      page: () => play(() => tone(300, 0, .18, 'triangle', .04, 600))
+      page: () => play(() => tone(300, 0, .18, 'triangle', .04, 600)),
+      tick: () => play(() => tone(1000, 0, .03, 'square', .02)),
+      draw: () => play(() => { tone(700, 0, .08, 'triangle', .05); tone(900, .09, .08, 'triangle', .05); tone(1200, .18, .14, 'triangle', .06); })
     };
   })();
 
   /* ---------- Zamanlayıcılar ve daktilo ---------- */
-  let jobs = [];
+  let jobs = [], ticker = null;
   const later = (fn, ms) => { const id = setTimeout(fn, ms); jobs.push(id); return id; };
-  const clearJobs = () => { jobs.forEach(clearTimeout); jobs = []; };
+  const clearJobs = () => { jobs.forEach(clearTimeout); jobs = []; clearInterval(ticker); ticker = null; };
 
   function typeText(el, str, speed, done) {
     if (reduce() || speed === 0) { el.textContent = str; if (done) done(); return; }
@@ -116,22 +166,34 @@
   }
 
   const root = () => $('#inv-root');
-  const caseNo = cs => String(CASES.indexOf(cs) + 1).padStart(2, '0');
   const player = () => store.get('kk_name', '') || 'Müfettiş';
+
+  /* ---------- Oturum: her girişte sıra, numara ve başlıklar yeniden karılır ---------- */
+  let SES = null;
+  function newSession() {
+    const order = shuffle(CASES.map(c => c.id));
+    const no = {}, title = {};
+    order.forEach((id, i) => { no[id] = String(i + 1).padStart(2, '0'); });
+    CASES.forEach(c => { title[c.id] = pick([c.title].concat(c.alt || [])); });
+    SES = { order, no, title, daily: dailyId() };
+  }
+  const caseById = id => CASES.find(c => c.id === id);
 
   /* ---------- Dosya masası ---------- */
   function renderHub() {
     clearJobs();
     C = null;
+    if (!SES) newSession();
     const st = load(), pts = total(st), r = rankOf(pts), solved = Object.keys(st.best).length;
     const pct = r.next ? Math.round((pts - r.min) / (r.next[0] - r.min) * 100) : 100;
+    const daily = caseById(SES.daily), dailyDone = st.daily === todayKey();
     root().innerHTML = `
       <div class="inv-hub">
         <header class="inv-head">
           <div>
             <p class="eyebrow">KAZA KIRIM MASASI</p>
             <h1 class="inv-title">Gizli Dosyalar</h1>
-            <p class="inv-lede">Masanda ${CASES.length} gerçek kaza dosyası var. İsimler karartıldı ve şıkların hepsi akla yatkın: çoğu, kazada gerçekten rol oynamış ama asıl sebep olmayan ayrıntılar. Delilleri oku, sebebi kanıtınla birlikte savun, katkı faktörlerini ayıkla. Dosya kapanınca da hikâyenin tamamını dinle.</p>
+            <p class="inv-lede">Masanda ${CASES.length} gerçek kaza dosyası var. Dosyalar her girişte yeniden karılır; başlıklar, görünen deliller ve şıklar her açılışta değişir. Ezberle değil, delille çöz.</p>
           </div>
           <aside class="id-card" aria-label="Müfettiş kimliği">
             <span class="id-kicker">MÜFETTİŞ KİMLİĞİ</span>
@@ -142,44 +204,54 @@
             <span class="id-next">${r.next ? `Sonraki rütbe: ${esc(r.next[1])} (${r.next[0].toLocaleString('tr-TR')} puan)` : 'En yüksek rütbedesin.'}</span>
           </aside>
         </header>
+        <button type="button" class="daily ${dailyDone ? 'done' : ''}" id="inv-daily">
+          <span class="daily-ico">${ICON.siren}</span>
+          <span class="daily-copy"><b>Günün acil dosyası: DOSYA ${SES.no[daily.id]} · ${esc(SES.title[daily.id])}</b>
+          <span>${dailyDone ? 'Bugünkü acil dosyayı kapattın. Yarın yeni bir dosya gelecek.' : 'Bugün doğru çözersen puanın 1,5 katı sayılır.'}</span></span>
+          <span class="daily-cta">${dailyDone ? 'Yeniden aç' : 'Dosyayı aç'}</span>
+        </button>
         <div class="memo" data-fast="0">
           <p class="memo-head">KURUL BAŞKANLIĞI · İÇ YAZIŞMA</p>
           <p class="memo-text" id="memo-text"></p>
         </div>
         <ol class="how">
-          <li><b><span class="n">1</span> · Delilleri aç</b><span>Bütçe ${P.budget}. İlk delil ücretsiz, sonrakiler ${P.cost}'ar puan. Takılırsan kıdemli müfettişe danış (−${P.hint}).</span></li>
+          <li><b><span class="n">1</span> · Delilleri ve tanığı incele</b><span>Bütçe ${P.budget}. İlk kart ücretsiz, sonrakiler ${P.cost}'ar puan. Sorguda sınırlı sayıda soru sorabilirsin. Takılırsan kıdemli müfettişe danış (−${P.hint}).</span></li>
           <li><b><span class="n">2</span> · Sebebi savun</b><span>Asıl sebep +${P.cause}, doğru dayanak delil +${P.cite}. Altı faktörden gerçek üçünü seç: doğru +${P.factor}, yanlış −${P.factorBad}.</span></li>
-          <li><b><span class="n">3</span> · Zinciri kur, kazayı tanı</b><span>Doğru yerdeki her olay +${P.chain}, kimlik +${P.ident}. Sonra kurulun bulgularını ve hikâyenin tamamını oku.</span></li>
+          <li><b><span class="n">3</span> · Zinciri kur, kazayı tanı</b><span>Doğru yerdeki her olay +${P.chain}, kimlik +${P.ident}. Her dosyaya rastgele bir koşul gelir: kısıtlı bütçe, basın baskısı, kayıp evrak…</span></li>
         </ol>
-        <div class="folders">${CASES.map(cs => folderHtml(cs, st)).join('')}</div>
-        <button type="button" class="btn btn-ghost random-btn" id="inv-random">${solved < CASES.length ? 'Rastgele gizli dosya aç' : 'Rastgele bir dosyayı yeniden aç'}</button>
+        <div class="folders">${SES.order.map(id => folderHtml(caseById(id), st)).join('')}</div>
+        <div class="hub-actions">
+          <button type="button" class="btn btn-ghost random-btn" id="inv-random">${solved < CASES.length ? 'Rastgele gizli dosya aç' : 'Rastgele bir dosyayı yeniden aç'}</button>
+          <button type="button" class="btn btn-ghost" id="inv-shuffle">Masayı yeniden kar</button>
+        </div>
         <section class="badges">
-          <h3>Rozetler</h3>
+          <h3>Rozetler · ${st.badges.length}/${Object.keys(BADGES).length}</h3>
           <div class="badge-list">${Object.keys(BADGES).map(k => `<div class="badge ${st.badges.includes(k) ? 'earned' : ''}"><span class="badge-ico">${BADGES[k][2]}</span><span><b>${esc(BADGES[k][0])}</b><small>${esc(BADGES[k][1])}</small></span></div>`).join('')}</div>
         </section>
       </div>`;
     $$('.folder').forEach(b => b.addEventListener('click', () => { Snd.flip(); openCase(b.dataset.id); }));
+    $('#inv-daily').addEventListener('click', () => { Snd.flip(); openCase(SES.daily); });
     $('#inv-random').addEventListener('click', () => {
       const open = CASES.filter(c => st.best[c.id] == null);
-      const from = open.length ? open : CASES;
-      openCase(from[Math.floor(Math.random() * from.length)].id);
+      openCase(pick(open.length ? open : CASES).id);
     });
+    $('#inv-shuffle').addEventListener('click', () => { newSession(); Snd.draw(); renderHub(); });
     const left = CASES.length - solved;
     const memo = st.intro
-      ? `KİME: ${player()}\nDURUM: ${left ? `${left} dosya hâlâ açık. Kayıtlar masanızda.` : 'Tüm dosyalar kapandı. Rekorlarınızı geliştirmek için dosyaları yeniden açabilirsiniz.'}\n— Kurul Başkanı`
-      : `KİME: ${player()}\nKONU: Gizli kaza dosyaları\n\nMasanıza ${CASES.length} dosya bıraktım. Uyarayım: bu dosyalarda kolay cevap yok. Her şıkta bir gerçek payı var; asıl sebebi katkı faktörlerinden ayırmanız, sonucunuzu da bir delile dayandırmanız gerekecek. Her delil bütçenizden yer. Dosyayı kapattığınızda, o gün gerçekte ne olduğunu baştan sona anlatacağım.\n— Kurul Başkanı`;
-    typeText($('#memo-text'), memo, st.intro ? 0 : 16);
+      ? `KİME: ${player()}\nDURUM: ${left ? `${left} dosya hâlâ açık.` : 'Tüm dosyalar kapandı.'} Dosyaları yeniden karıştırdım; başlıklar ve şıklar değişti. ${left ? 'Kolay gelsin.' : 'Rekorlarınızı geliştirmek için dosyaları yeniden açabilirsiniz.'}\n— Kurul Başkanı`
+      : `KİME: ${player()}\nKONU: Gizli kaza dosyaları\n\nMasanıza ${CASES.length} dosya bıraktım ve her girişinizde yeniden karıştıracağım. Uyarayım: bu dosyalarda kolay cevap yok. Her şıkta bir gerçek payı var; asıl sebebi katkı faktörlerinden ayırmanız, sonucunuzu da bir delile dayandırmanız gerekecek. Tanıklar sorguya hazır, ama sabırları sınırlı. Dosyayı kapattığınızda, o gün gerçekte ne olduğunu baştan sona anlatacağım.\n— Kurul Başkanı`;
+    typeText($('#memo-text'), memo, st.intro ? 0 : 14);
     if (!st.intro) { st.intro = true; save(st); }
     $('.memo').addEventListener('click', e => { e.currentTarget.dataset.fast = '1'; });
   }
 
   function folderHtml(cs, st) {
-    const best = st.best[cs.id];
-    return `<button type="button" class="folder ${best != null ? 'solved' : ''}" data-id="${cs.id}">
-      <span class="folder-tab">DOSYA ${caseNo(cs)}</span>
+    const best = st.best[cs.id], daily = SES.daily === cs.id;
+    return `<button type="button" class="folder ${best != null ? 'solved' : ''} ${daily ? 'is-daily' : ''}" data-id="${cs.id}">
+      <span class="folder-tab">DOSYA ${SES.no[cs.id]}${daily ? ' · ACİL' : ''}</span>
       <span class="folder-body">
         <span class="folder-era">${esc(cs.era)} · ${esc(cs.phase)}</span>
-        <span class="folder-title">${esc(cs.title)}</span>
+        <span class="folder-title">${esc(SES.title[cs.id])}</span>
         ${best != null
           ? `<span class="folder-real">${esc(cs.reveal.name)}</span><span class="folder-score">En iyi: ${best} puan</span><span class="stamp small ok">KAPANDI</span>`
           : `<span class="folder-meta">${esc(cs.aircraft)}</span><span class="stamp small">GİZLİ</span>`}
@@ -196,27 +268,53 @@
     return a;
   }
 
-  function openCase(id) {
-    clearJobs();
-    const cs = CASES.find(c => c.id === id);
-    if (!cs) { renderHub(); return; }
-    C = {
-      cs, opened: [], budget: P.budget, cause: null, cite: null, factors: [], chain: [], ident: null,
+  // Havuzdan bu açılışa özel bir dosya örneği kur.
+  function buildInstance(cs, forceMod) {
+    const mod = MODS.find(m => m.id === forceMod) || pickMod();
+    const keys = cs.key.slice();
+    const others = shuffle(range(cs.clues.length).filter(i => !keys.includes(i)));
+    let show = cs.clues.length >= 6 ? cs.clues.length - 1 : cs.clues.length;
+    let lost = null;
+    if (mod.id === 'kayip') { show -= 1; }
+    show = Math.max(keys.length + 2, show);
+    const visible = keys.concat(others.slice(0, show - keys.length));
+    if (mod.id === 'kayip') lost = others[show - keys.length] != null ? others[show - keys.length] : null;
+    const wrongC = shuffle(range(cs.cause.length).filter(i => i !== 0)).slice(0, 3);
+    const trueF = shuffle(range(cs.factors.length).filter(i => cs.factors[i][1])).slice(0, 3);
+    const falseF = shuffle(range(cs.factors.length).filter(i => !cs.factors[i][1])).slice(0, 3);
+    const wrongI = shuffle(range(cs.ident.length).filter(i => i !== 0)).slice(0, 3);
+    const cards = shuffle(visible.map(String).concat(cs.interview ? ['q'] : []).concat(lost != null ? ['x'] : []));
+    return {
+      cs, mod, title: (SES && SES.title[cs.id]) || cs.title, no: (SES && SES.no[cs.id]) || '00',
+      daily: SES && SES.daily === cs.id, cards, visible,
+      opened: [], budget: mod.id === 'butce' ? 30 : P.budget, cause: null, cite: null, factors: [], chain: [], ident: null,
       hints: 0, struck: null, keyShown: false, done: false,
-      causeOrder: shuffle(range(cs.cause.length)), factorOrder: shuffle(range(cs.factors.length)),
-      identOrder: shuffle(range(cs.ident.length)), pool: derange(cs.chain.length)
+      asked: [], askMax: mod.id === 'tanik' ? 3 : 2, qOpened: false,
+      causeOrder: shuffle([0].concat(wrongC)), factorOrder: shuffle(trueF.concat(falseF)),
+      identOrder: shuffle([0].concat(wrongI)), pool: derange(cs.chain.length),
+      left: mod.time || 0, timeUp: false
     };
+  }
+
+  function openCase(id, forceMod) {
+    clearJobs();
+    if (!SES) newSession();
+    const cs = caseById(id);
+    if (!cs) { renderHub(); return; }
+    C = buildInstance(cs, forceMod);
     root().innerHTML = `
       <div class="case">
         <div class="case-bar">
           <button type="button" class="btn btn-ghost btn-sm" id="inv-back">← Dosyalar</button>
-          <span class="case-code">DOSYA ${caseNo(cs)} · ${esc(cs.era).toLocaleUpperCase('tr')}</span>
-          <span class="budget" id="inv-budget">BÜTÇE <b>${P.budget}</b></span>
+          <span class="case-code">DOSYA ${C.no} · ${esc(cs.era).toLocaleUpperCase('tr')}${C.daily ? ' · ACİL' : ''}</span>
+          ${C.mod.time ? `<span class="press" id="inv-press">${ICON.clock}<b>${fmtTime(C.left)}</b></span>` : ''}
+          <span class="budget" id="inv-budget">BÜTÇE <b>${C.budget}</b></span>
         </div>
         <article class="dossier">
           <span class="stamp">GİZLİ</span>
+          <div class="mod-note mod-${C.mod.id}" id="mod-note"><span>DOSYA KOŞULU</span><b>${esc(C.mod.name)}</b><small>${esc(C.mod.desc)}${C.daily ? ' Bugünün acil dosyası: doğru çözersen puan ×1,5.' : ''}</small></div>
           <p class="dossier-kicker">OLAY DOSYASI</p>
-          <h2>${esc(cs.title)}</h2>
+          <h2>${esc(C.title)}</h2>
           <dl class="dossier-facts">
             <div><dt>Dönem</dt><dd>${esc(cs.era)}</dd></div>
             <div><dt>Uçak</dt><dd>${esc(cs.aircraft)}</dd></div>
@@ -230,9 +328,9 @@
         <section class="board">
           <div class="board-head">
             <h3>Delil Panosu</h3>
-            <p>İlk delil ücretsiz; sonrakilerin her biri ${P.cost} puan. Deliller sebebi doğrudan söylemez: ham veriyi oku, çelişkileri yakala. Açılan dökümü hızlandırmak için üzerine dokun.</p>
+            <p>İlk kart ücretsiz; sonrakilerin her biri ${P.cost} puan. Deliller sebebi doğrudan söylemez: ham veriyi oku, çelişkileri yakala. Açılan dökümü hızlandırmak için üzerine dokun.</p>
           </div>
-          <div class="evidence" id="inv-evidence">${cs.clues.map((cl, i) => clueBtn(cl, i)).join('')}</div>
+          <div class="evidence" id="inv-evidence">${C.cards.map(cardHtml).join('')}</div>
           <div class="hints" id="inv-hints">
             <span class="hints-label">${ICON.lamp} Kıdemli müfettişe danış</span>
             <button type="button" class="btn btn-ghost btn-sm" id="hint-strike">Bir yanlış sebebi ele (−${P.hint})</button>
@@ -244,35 +342,68 @@
         <section id="inv-report"></section>
       </div>`;
     $('#inv-back').addEventListener('click', renderHub);
-    $$('.ev').forEach(b => b.addEventListener('click', () => openClue(+b.dataset.i)));
+    $$('.ev[data-i]').forEach(b => b.addEventListener('click', () => openCard(b.dataset.i)));
     $('#hint-strike').addEventListener('click', hintStrike);
     $('#hint-key').addEventListener('click', hintKey);
     renderVerdict();
+    Snd.draw();
+    if (C.mod.time) startPress();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function startPress() {
+    const el = $('#inv-press');
+    ticker = setInterval(() => {
+      if (!C || C.done) { clearInterval(ticker); return; }
+      C.left = Math.max(0, C.left - 1);
+      el.querySelector('b').textContent = fmtTime(C.left);
+      el.classList.toggle('warn', C.left <= 60);
+      if (C.left <= 10 && C.left > 0) Snd.tick();
+      if (C.left === 0) {
+        clearInterval(ticker);
+        C.timeUp = true;
+        el.classList.add('over');
+        $('#mod-note small').textContent = 'Basın beklemekten vazgeçti; süre bonusu kaçtı. Dosyayı yine de kapatabilirsin.';
+      }
+    }, 1000);
   }
 
   function costLabel() {
     if (C.done) return ['Arşivden ücretsiz', true];
     return C.opened.length === 0 ? ['Ücretsiz', true] : [`−${P.cost} puan`, false];
   }
-  function clueBtn(cl, i) {
-    const k = KINDS[cl.k] || ['DELİL', ''], [lbl, free] = costLabel();
-    return `<button type="button" class="ev" data-i="${i}"><span class="ev-ico">${ICON[cl.k] || ICON.belge}</span><span class="ev-kind">${k[0]} · ${esc(k[1])}</span><span class="ev-title">${esc(cl.t)}</span><span class="ev-cost ${free ? 'free' : ''}">${lbl}</span></button>`;
+  function cardHtml(id) {
+    if (id === 'x') return `<div class="ev lost"><span class="ev-ico">${ICON.belge}</span><span class="ev-kind">KAYIP EVRAK</span><span class="ev-title">Bu dosya arşivde bulunamadı</span><span class="ev-cost">Erişilemez</span></div>`;
+    const [lbl, free] = costLabel();
+    if (id === 'q') {
+      const iv = C.cs.interview;
+      return `<button type="button" class="ev ev-q" data-i="q"><span class="ev-ico">${ICON.sorgu}</span><span class="ev-kind">SORGU · ${C.askMax} soru hakkı</span><span class="ev-title">${esc(iv.who)}</span><span class="ev-cost ${free ? 'free' : ''}">${lbl}</span></button>`;
+    }
+    const cl = C.cs.clues[+id], k = KINDS[cl.k] || ['DELİL', ''];
+    return `<button type="button" class="ev" data-i="${id}"><span class="ev-ico">${ICON[cl.k] || ICON.belge}</span><span class="ev-kind">${k[0]} · ${esc(k[1])}</span><span class="ev-title">${esc(cl.t)}</span><span class="ev-cost ${free ? 'free' : ''}">${lbl}</span></button>`;
   }
   function refreshBudget() {
     const [lbl, free] = costLabel();
-    $$('.ev .ev-cost').forEach(e => { e.textContent = lbl; e.classList.toggle('free', free); });
-    const b = $('#inv-budget');
-    b.querySelector('b').textContent = Math.max(0, C.budget - C.hints * P.hint);
-    b.classList.toggle('low', C.budget - C.hints * P.hint <= 20);
+    $$('.ev[data-i] .ev-cost').forEach(e => { e.textContent = lbl; e.classList.toggle('free', free); });
+    const b = $('#inv-budget'), v = Math.max(0, C.budget - C.hints * P.hint);
+    b.querySelector('b').textContent = v;
+    b.classList.toggle('low', v <= 20);
   }
 
-  function openClue(i) {
-    if (!C || C.opened.includes(i)) return;
-    C.budget -= C.done || C.opened.length === 0 ? 0 : P.cost;
-    C.opened.push(i);
-    const art = buildClue(C.cs.clues[i], i);
-    $(`.ev[data-i="${i}"]`).replaceWith(art);
+  function openCard(id) {
+    if (!C) return;
+    const isQ = id === 'q';
+    if (isQ ? C.qOpened : C.opened.includes(+id)) return;
+    const cost = C.done || (C.opened.length === 0 && !C.qOpened) ? 0 : P.cost;
+    if (!C.done && cost > C.budget) {
+      $('#hint-note').textContent = 'Bütçen bu kartı açmaya yetmiyor. Elindekilerle karar vermelisin.';
+      return;
+    }
+    C.budget -= cost;
+    let art;
+    if (isQ) { C.qOpened = true; art = buildInterview(); }
+    else { C.opened.push(+id); art = buildClue(C.cs.clues[+id], +id); }
+    $(`.ev[data-i="${id}"]`).replaceWith(art);
     Snd.flip();
     refreshBudget();
     if (!C.done) { renderCite(); updateVerdict(); }
@@ -329,11 +460,52 @@
     return art;
   }
 
+  // Sorgu: tanığa sınırlı sayıda soru sorulur; cevaplar daktiloyla yazılır.
+  function buildInterview() {
+    const iv = C.cs.interview;
+    const art = document.createElement('article');
+    art.className = 'ev-open interview';
+    art.dataset.fast = '0';
+    art.dataset.i = 'q';
+    art.innerHTML = `<header><span class="ev-kind">SORGU</span><h4>${esc(iv.who)}</h4><span class="note">Canlandırma · belgelenmiş bulgulara dayanır</span></header>
+      <p class="iv-intro">${esc(iv.intro)}</p>
+      <div class="iv-chat" id="iv-chat"></div>
+      <p class="iv-left" id="iv-left"></p>
+      <div class="iv-qs" id="iv-qs">${iv.qs.map((q, i) => `<button type="button" class="chip-ev iv-q" data-q="${i}">${esc(q[0])}</button>`).join('')}</div>`;
+    art.addEventListener('click', e => { if (!e.target.closest('.iv-q')) art.dataset.fast = '1'; });
+    later(() => {
+      $$('.iv-q', art).forEach(b => b.addEventListener('click', () => ask(+b.dataset.q, art)));
+      refreshAsk(art);
+    }, 0);
+    return art;
+  }
+  function refreshAsk(art) {
+    const left = C.askMax - C.asked.length;
+    const max = C.done ? C.cs.interview.qs.length : C.askMax;
+    $('#iv-left', art).textContent = C.done ? 'Dosya kapandı; kalan soruları da sorabilirsin.' : left > 0 ? `Tanığın sabrı: ${left} soru daha.` : 'Tanık yoruldu ve konuşmayı kesti.';
+    $$('.iv-q', art).forEach(b => { b.disabled = C.asked.includes(+b.dataset.q) || C.asked.length >= max; });
+  }
+  function ask(i, art) {
+    const max = C.done ? C.cs.interview.qs.length : C.askMax;
+    if (C.asked.includes(i) || C.asked.length >= max) return;
+    C.asked.push(i);
+    art.dataset.fast = '0';
+    const [q, a] = C.cs.interview.qs[i];
+    const chat = $('#iv-chat', art);
+    chat.insertAdjacentHTML('beforeend', `<div class="iv-row me"><span class="tx-who">MÜFETTİŞ</span><span class="tx-say">${esc(q)}</span></div>`);
+    const row = document.createElement('div');
+    row.className = 'iv-row them';
+    row.innerHTML = `<span class="tx-who">${esc(C.cs.interview.who.toLocaleUpperCase('tr'))}</span><span class="tx-say"></span>`;
+    chat.appendChild(row);
+    Snd.key();
+    refreshAsk(art);
+    later(() => typeText(row.querySelector('.tx-say'), a, 18), 350);
+  }
+
   /* ---------- İpuçları ---------- */
   function hintStrike() {
     if (!C || C.done || C.struck != null) return;
-    const wrong = shuffle(range(C.cs.cause.length).filter(i => i !== 0));
-    C.struck = wrong[0];
+    C.struck = pick(C.causeOrder.filter(i => i !== 0));
     C.hints++;
     if (C.cause === C.struck) C.cause = null;
     $('#hint-strike').disabled = true;
@@ -362,7 +534,7 @@
       <h3>Müfettiş Raporu</h3>
       <div class="step"><p class="step-n">1 · Asıl sebep <span>Kazayı başlatan ve sonucu belirleyen etken. Diğer şıkların çoğu da kazada rol oynamış olabilir. +${P.cause}</span></p>
         <div class="opts one" id="v-cause">${C.causeOrder.map(i => `<button type="button" class="opt" data-i="${i}">${esc(cs.cause[i][0])}</button>`).join('')}</div></div>
-      <div class="step"><p class="step-n">2 · Dayanak delil <span>Bu sonuca hangi delil götürdü? Yalnızca açtığın delillerden seçebilirsin. +${P.cite}</span></p>
+      <div class="step"><p class="step-n">2 · Dayanak delil <span>Bu sonuca hangi delil götürdü? Yalnızca açtığın delillerden seçebilirsin; sorgu kanıt sayılmaz. +${P.cite}</span></p>
         <div class="chain-pool" id="v-cite"></div></div>
       <div class="step"><p class="step-n">3 · Katkıda bulunan faktörler <span>Tam olarak üç tane seç. Doğru +${P.factor}, yanlış −${P.factorBad}.</span></p>
         <div class="opts" id="v-factors">${C.factorOrder.map(i => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${esc(cs.factors[i][0])}</button>`).join('')}</div></div>
@@ -392,7 +564,7 @@
   function renderCite() {
     const box = $('#v-cite');
     if (!box) return;
-    if (!C.opened.length) { box.innerHTML = '<p class="muted-note">Henüz delil açmadın.</p>'; return; }
+    if (!C.opened.length) { box.innerHTML = '<p class="muted-note">Henüz kanıt niteliğinde bir delil açmadın.</p>'; return; }
     box.innerHTML = C.opened.slice().sort((a, b) => a - b).map(i => {
       const cl = C.cs.clues[i], k = KINDS[cl.k] || ['DELİL'];
       return `<button type="button" class="chip-ev cite ${C.cite === i ? 'sel' : ''}" data-i="${i}"><b>${k[0]}</b> ${esc(cl.t)}</button>`;
@@ -444,28 +616,37 @@
     if (!C || C.done) return;
     const cs = C.cs, n = cs.chain.length;
     C.done = true;
+    clearInterval(ticker);
     const causeOk = C.cause === 0;
     const citeOk = causeOk && cs.key.includes(C.cite);
     const fGood = C.factors.filter(i => cs.factors[i][1]).length, fBad = C.factors.length - fGood;
     const hits = C.chain.filter((e, p) => e === p).length;
     const identOk = C.ident === 0;
+    const modOk = causeOk && C.mod.bonus && !(C.mod.id === 'basin' && C.timeUp);
     const parts = {
       budget: C.budget, cause: causeOk ? P.cause : 0, cite: citeOk ? P.cite : 0,
       factors: Math.max(0, fGood * P.factor - fBad * P.factorBad), chain: hits * P.chain,
-      ident: identOk ? P.ident : 0, hints: C.hints * P.hint
+      ident: identOk ? P.ident : 0, hints: C.hints * P.hint, mod: modOk ? C.mod.bonus : 0
     };
-    const score = Math.max(0, parts.budget + parts.cause + parts.cite + parts.factors + parts.chain + parts.ident - parts.hints);
+    let score = Math.max(0, parts.budget + parts.cause + parts.cite + parts.factors + parts.chain + parts.ident + parts.mod - parts.hints);
+    const dailyOk = C.daily && causeOk;
+    if (dailyOk) { parts.daily = Math.round(score * .5); score += parts.daily; }
     const st = load(), rankBefore = rankOf(total(st)).name;
     const prev = st.best[cs.id], newBest = prev == null || score > prev;
     if (newBest) st.best[cs.id] = score;
+    if (dailyOk) st.daily = todayKey();
     const earned = [];
     const give = k => { if (!st.badges.includes(k)) { st.badges.push(k); earned.push(k); } };
-    if (citeOk && C.opened.length <= 3) give('kartal');
+    if (citeOk && C.opened.length + (C.qOpened ? 1 : 0) <= 3) give('kartal');
     if (citeOk) give('kanit');
     if (fGood === 3) give('katman');
     if (hits === n) give('kronolog');
     if (identOk) give('hafiza');
+    if (C.qOpened && C.asked.length && causeOk) give('sorgu');
     if (causeOk && C.hints === 0) give('yalniz');
+    if (C.mod.id === 'basin' && modOk) give('saat');
+    if (C.mod.id === 'butce' && causeOk) give('tasarruf');
+    if (dailyOk) give('acil');
     if (citeOk && fGood === 3 && hits === n && identOk && C.hints === 0) give('kusursuz');
     if (cs.outcome === 'survived' && causeOk) give('mutlu');
     const solved = Object.keys(st.best).length;
@@ -478,10 +659,12 @@
     $('.dossier .stamp').outerHTML = '<span class="stamp ok">KAPANDI</span>';
     $('#inv-hints').hidden = true;
     refreshBudget();
+    const ivArt = $('.ev-open.interview');
+    if (ivArt) refreshAsk(ivArt);
     Snd.stamp();
     if (causeOk) Snd.good();
     if (rankAfter !== rankBefore) Snd.promo();
-    renderReport({ cs, parts, score, causeOk, citeOk, fGood, fBad, hits, n, identOk, newBest, prev, earned, rankAfter, promoted: rankAfter !== rankBefore });
+    renderReport({ cs, parts, score, causeOk, citeOk, fGood, fBad, hits, n, identOk, newBest, prev, earned, rankAfter, promoted: rankAfter !== rankBefore, modOk, dailyOk });
   }
 
   function lockVerdict() {
@@ -501,27 +684,30 @@
     const cell = (lbl, val, sub, ok) => `<div class="score-cell"><span>${lbl}</span><b>${val}</b>${sub ? `<em class="${ok == null ? '' : ok ? 'ok' : 'no'}">${sub}</em>` : ''}</div>`;
     const identSub = C.ident === -1 || C.ident == null ? 'tahmin yok' : R.identOk ? 'doğru tahmin' : 'yanlış tahmin';
     const nextCase = (() => {
-      const st = load(), i = CASES.indexOf(cs);
-      for (let k = 1; k <= CASES.length; k++) { const c = CASES[(i + k) % CASES.length]; if (st.best[c.id] == null) return c; }
-      return CASES[(i + 1) % CASES.length];
+      const st = load(), i = SES.order.indexOf(cs.id);
+      for (let k = 1; k <= SES.order.length; k++) { const id = SES.order[(i + k) % SES.order.length]; if (st.best[id] == null) return caseById(id); }
+      return caseById(SES.order[(i + 1) % SES.order.length]);
     })();
     const keyNames = cs.key.map(k => cs.clues[k].t).join(' · ');
     const mark = ok => `<span class="mk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span>`;
+    const modSub = !C.mod.bonus ? 'bonus yok' : R.modOk ? 'kazanıldı' : (C.mod.id === 'basin' && C.timeUp ? 'süre doldu' : 'sebep yanlış');
     $('#inv-report').innerHTML = `
       <article class="report" aria-labelledby="rep-title">
         <span class="stamp big-stamp ${R.causeOk ? 'ok' : ''}">DOSYA<br>KAPANDI</span>
-        <p class="eyebrow">NİHAİ RAPOR · DOSYA ${caseNo(cs)}</p>
+        <p class="eyebrow">NİHAİ RAPOR · DOSYA ${C.no}</p>
         <h2 id="rep-title">${esc(rv.name)}</h2>
         <p class="report-when">${esc(rv.when)}</p>
         <p class="report-toll ${cs.outcome}">${esc(rv.toll)}</p>
         <div class="score-card">
-          ${cell('Bütçe', '+' + R.parts.budget, `${C.opened.length} delil açıldı`)}
+          ${cell('Bütçe', '+' + R.parts.budget, `${C.opened.length + (C.qOpened ? 1 : 0)} kart açıldı`)}
           ${cell('Sebep', '+' + R.parts.cause, R.causeOk ? 'doğru' : 'yanlış', R.causeOk)}
           ${cell('Dayanak', '+' + R.parts.cite, R.citeOk ? 'kilit delil' : 'eşleşmedi', R.citeOk)}
           ${cell('Faktörler', '+' + R.parts.factors, `${R.fGood}/3 doğru`, R.fGood === 3)}
           ${cell('Zincir', '+' + R.parts.chain, `${R.hits}/${R.n} doğru yerde`, R.hits === R.n)}
           ${cell('Kimlik', '+' + R.parts.ident, identSub, C.ident === -1 || C.ident == null ? null : R.identOk)}
+          ${C.mod.bonus ? cell(esc(C.mod.name), '+' + R.parts.mod, modSub, R.modOk) : ''}
           ${R.parts.hints ? cell('İpucu', '−' + R.parts.hints, `${C.hints} kez danışıldı`, false) : ''}
+          ${R.parts.daily ? cell('Acil dosya', '+' + R.parts.daily, '×1,5', true) : ''}
           ${cell('Toplam', R.score, R.newBest ? (R.prev == null ? 'ilk kayıt' : 'yeni rekor!') : `rekor: ${R.prev}`)}
         </div>
         ${R.promoted ? `<p class="promo">TERFİ: ${esc(R.rankAfter)}</p>` : ''}
@@ -535,7 +721,7 @@
           </div>
           <div class="finding">
             <p class="finding-q">Dayanak delil</p>
-            <p class="finding-a">Kurulun dayandığı kilit deliller: <b>${esc(keyNames)}</b>. ${C.cite != null ? `Senin gösterdiğin: <b>${esc(cs.clues[C.cite].t)}</b>${R.citeOk ? ' — doğru.' : R.causeOk ? ' — bu delil tek başına sonucu kanıtlamıyor.' : ' — sebep yanlış olduğu için puan alınamadı.'}` : ''}</p>
+            <p class="finding-a">Kurulun dayandığı kilit deliller: <b>${esc(keyNames)}</b>. ${C.cite != null ? `Senin gösterdiğin: <b>${esc(cs.clues[C.cite].t)}</b>${R.citeOk ? ': doğru.' : R.causeOk ? ': bu delil tek başına sonucu kanıtlamıyor.' : ': sebep yanlış olduğu için puan alınamadı.'}` : ''}</p>
           </div>
           <div class="finding">
             <p class="finding-q">Katkıda bulunan faktörler</p>
@@ -564,14 +750,14 @@
           <div class="lesson"><b>Bu kazadan sonra ne değişti?</b><p>${esc(rv.lesson)}</p></div>
         </div>
         <div class="report-actions">
-          <button type="button" class="btn btn-primary" id="rep-next">Sonraki dosya: ${esc(nextCase.title)}</button>
+          <button type="button" class="btn btn-primary" id="rep-next">Sonraki dosya: ${esc(SES.title[nextCase.id])}</button>
           <button type="button" class="btn btn-ghost" id="rep-hub">Dosyalara dön</button>
-          <button type="button" class="btn btn-ghost" id="rep-again">Bu dosyayı yeniden aç</button>
+          <button type="button" class="btn btn-ghost" id="rep-again">Bu dosyayı yeni şıklarla aç</button>
         </div>
       </article>`;
     let shown = 0;
     const chs = rv.chapters, pages = $('#story-pages'), nextBtn = $('#story-next');
-    const showNext = (quiet) => {
+    const showNext = quiet => {
       if (shown >= chs.length) return;
       const [title, text] = chs[shown];
       const cap = /^[A-Za-zÇĞİÖŞÜçğıöşü]/.test(text) ? ' dropcap' : '';
@@ -592,10 +778,11 @@
 
   /* ---------- Giriş ---------- */
   function enter() {
+    newSession();
     if (window.KKGame && window.KKGame.show) window.KKGame.show('#screen-inv');
     renderHub();
   }
   const btn = $('#btn-inv');
   if (btn) btn.addEventListener('click', enter);
-  window.KKInv = { enter, openCase, renderHub, cases: CASES, get state() { return C; } };
+  window.KKInv = { enter, openCase, renderHub, cases: CASES, get state() { return C; }, get session() { return SES; }, mods: MODS, build: buildInstance };
 })();

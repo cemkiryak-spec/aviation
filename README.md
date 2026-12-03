@@ -27,28 +27,38 @@ Her cevaptan sonra (doğru, yanlış, süre dolması veya çekilme) doğru cevap
 
 ## Kaza Kırım Masası (dedektif modu)
 
-Başlangıç ekranındaki **Kaza Kırım Masası** kartından açılır. Oyuncu bir kaza müfettişidir; masasında isimleri ve tarihleri karartılmış **16 gerçek kaza dosyası** vardır (Tenerife, AF447, Gimli Planörü, Hudson, BA9, Aloha 243, THY 981, JAL 123, Überlingen, Eastern 401, Helios 522, United 232, Air Transat 236, Kegworth, Lion Air 610, Comet).
+Başlangıç ekranındaki **Kaza Kırım Masası** kartından açılır. Oyuncu bir kaza müfettişidir; masasında isimleri ve tarihleri karartılmış **24 gerçek kaza dosyası** vardır: Tenerife, AF447, Gimli Planörü, Hudson, BA9, Aloha 243, THY 981, JAL 123, Überlingen, Eastern 401, Helios 522, United 232, Air Transat 236, Kegworth, Lion Air 610, Comet, BA 5390, Alaska 261, American 965 (Cali), Air Ontario 1363 (Dryden), Northwest 255, Lauda Air 004, Tuninter 1153 ve Qantas 72.
 
-Her dosya bir **anlatıcının** sahneyi kurduğu, isim vermeyen bir açılışla başlar. Ardından:
+### Ezberlenemez dosyalar
 
-1. **Delilleri aç.** 5–6 delil kartı var: kokpit ses kaydı (CVR) dökümleri daktiloyla yazılır, uçuş verisi (FDR) grafiklere dönüşür; ayrıca telsiz kayıtları, enkaz, bakım, meteoroloji, tanık ifadeleri ve belgeler. Deliller sebebi doğrudan söylemez; bazıları ham veridir (örneğin Gimli'nin yakıt hesap kâğıdı: hatayı oyuncu bulur). Bütçe 60 puan; ilk delil ücretsiz, sonrakiler 10'ar puan.
-2. **Asıl sebebi seç** (+100). Dört şıkkın hepsi akla yatkındır; çoğu kazada gerçekten rol oynamış ama asıl sebep olmayan ayrıntılardır. Doğru cevap şık uzunluğundan anlaşılmaz (bu, testlerle kontrol edilir).
-3. **Sonucunu bir delile dayandır** (+40). Yalnızca açtığın delillerden seçebilirsin; kurulun kilit delilini göstermen gerekir.
-4. **Katkıda bulunan faktörleri ayıkla.** Altı faktörden gerçek üçünü seç: doğru +25, yanlış −15.
-5. **Olay zincirini kur.** Altı olayı dokunarak sıraya diz (doğru yerdeki her olay +10).
-6. **Kazayı tanı** (isteğe bağlı, +50). Şıklarda yıl yoktur ve hepsi benzer kazalardır.
+- **Her girişte** dosyaların sırası, numaraları ve başlıkları yeniden karılır (her dosyanın 2–3 başlık varyantı var). "Masayı yeniden kar" düğmesiyle istenildiği zaman da karılabilir.
+- **Her açılışta** dosya havuzundan yeni bir örnek kurulur: görünen deliller değişir (kilit deliller hep vardır), 5–6 sebep şıkkından 3 çeldirici, 6–9 faktörden 3 gerçek ve 3 sahte, 5–6 kimlik şıkkından 3 çeldirici rastgele seçilir. Toplam havuz: 488 şık, 149 delil.
+- Doğru sebebin uzunluğu ipucu vermez: rastgele açılışlarda doğru şık yaklaşık %32 oranında en uzun şıktır (tamamen rastgele olsa %25 olurdu). Doğrulama betiği bunu denetler.
+
+### Oynanış
+
+Her dosya bir **anlatıcının** sahneyi kurduğu, isim vermeyen bir açılışla ve sarı bir **dosya koşulu** notuyla başlar:
+
+| Koşul | Etkisi |
+| --- | --- |
+| Standart dosya | Bütçe 60 puan. |
+| Kısıtlı bütçe | Bütçe 30 puan; sebebi bulursan +40. |
+| Basın kapıda | 6 dakikalık sayaç; süre dolmadan doğru rapor +50. |
+| Kayıp evrak | Delillerden biri arşivde kaybolmuştur; sebebi bulursan +30. |
+| Konuşkan tanık | Sorguda bir soru fazla sorulabilir. |
+
+1. **Delilleri ve tanığı incele.** Kokpit ses kaydı (CVR) dökümleri daktiloyla yazılır, uçuş verisi (FDR) grafiklere dönüşür; ayrıca telsiz, enkaz, bakım, meteoroloji, tanık ve belge kartları vardır. Her dosyada bir **sorgu** kartı bulunur: bir kontrolör, teknisyen, kurtulan ya da kurtarıcı (belgelenmiş bulgulara dayanan canlandırma). Dört sorudan yalnızca ikisini sorabilirsin. İlk kart ücretsiz, sonrakiler 10'ar puan; bütçe yetmezse kart açılamaz.
+2. **Asıl sebebi seç** (+100) ve **bir delile dayandır** (+40; sorgu kanıt sayılmaz).
+3. **Katkıda bulunan faktörleri ayıkla:** altı faktörden gerçek üçü (doğru +25, yanlış −15).
+4. **Olay zincirini kur** (doğru yerdeki her olay +10) ve isteğe bağlı olarak **kazayı tanı** (+50; şıklarda yıl yok, hepsi benzer kazalar).
 
 Takılan oyuncu **kıdemli müfettişe danışabilir**: bir yanlış sebebi eleme ya da kilit delili gösterme (her biri −20).
 
-Rapor yayımlanınca dosya "KAPANDI" damgasıyla açılır:
+**Günün acil dosyası:** tarihe göre her gün bir dosya "ACİL" olarak işaretlenir; o gün doğru çözülürse puan 1,5 katına çıkar.
 
-- **Kurulun bulguları:** her sebep şıkkının ve her faktörün neden doğru ya da yanlış olduğu tek tek açıklanır.
-- **Hikâyenin tamamı:** anlatıcı ağzıyla, bölüm bölüm açılan dört bölümlük gerçek hikâye (öncesi, o gün, son anlar, soruşturma ve sonrası). Toplamda yaklaşık 4.400 kelime.
-- Kazaya özel İsviçre peyniri diyagramı ve **bu kazadan sonra havacılıkta neyin değiştiği**.
+Rapor yayımlanınca dosya "KAPANDI" damgasıyla açılır: **kurulun bulguları** (her sebep şıkkının ve faktörün neden doğru ya da yanlış olduğu), bölüm bölüm açılan **dört bölümlük gerçek hikâye** (toplam yaklaşık 6.400 kelime), kazaya özel İsviçre peyniri diyagramı ve **bu kazadan sonra havacılıkta neyin değiştiği**. Puanlar müfettiş rütbesini yükseltir ve 14 rozet kazanılabilir.
 
-Puanlar müfettiş rütbesini yükseltir (Stajyer Müfettiş → Kaza Kırım Efsanesi) ve on rozet kazanılabilir. Her dosyanın en iyi puanı saklanır; dosyalar yeniden açılabilir.
-
-CVR dökümleri kamuya açık kayıtlardan Türkçeye çevrilip kısaltılmıştır; "özet" olarak işaretli satırlar birebir alıntı değildir. FDR grafikleri şematiktir.
+CVR dökümleri kamuya açık kayıtlardan Türkçeye çevrilip kısaltılmıştır; "özet" olarak işaretli satırlar birebir alıntı değildir. Sorgular, gerçek kişilerin sözleri değil, belgelenmiş bulgulara dayanan canlandırmalardır. FDR grafikleri şematiktir.
 
 ## Tekrarsız sorular
 
@@ -66,7 +76,8 @@ js/visuals.js              Zaman çizelgesi, grafik ve uçak silueti çizimi
 js/diagrams-a.js / -b.js   Açıklama diyagramları
 js/phone.js                Telefon jokeri kişileri ve cevap modeli
 js/game.js                 Oyun akışı, jokerler, süre, sonuç ekranı
-js/cases-1.js … -4.js      Kaza Kırım Masası dosyaları (açılış, deliller, şıklar, hikâye)
+js/cases-1.js … -6.js      Kaza Kırım Masası dosyaları (açılış, deliller, sorgu, şık havuzları, hikâye)
+js/cases-ext.js            İlk 16 dosya için ek başlıklar, deliller, sorgular ve şıklar
 js/investigation.js        Kaza Kırım Masası: deliller, rapor, puan, rütbe, rozet
 css/investigation.css      Kaza Kırım Masası görünümü
 tests/validate.js          Soru havuzu ve görseller için doğrulama
