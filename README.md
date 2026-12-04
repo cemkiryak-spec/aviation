@@ -1,6 +1,6 @@
 # Kara Kutu: Havacılık Tarihi Bilgi Yarışması
 
-Havacılık tarihi üzerine Türkçe, tarayıcıda çalışan bir bilgi yarışması. Kazalar ve nedenleri, öncüler ve ilkler, uçak tipleri, teknoloji, uçuş operasyonu, askeri havacılık ve Türk havacılık tarihi üzerine 227 soru içerir.
+Havacılık tarihi üzerine Türkçe, tarayıcıda çalışan bir bilgi yarışması. Kazalar ve nedenleri, öncüler ve ilkler, uçak tipleri, teknoloji, uçuş operasyonu, askeri havacılık ve Türk havacılık tarihi üzerine 380 soru içerir.
 
 ## Nasıl oynanır
 
@@ -27,12 +27,19 @@ Her cevaptan sonra (doğru, yanlış, süre dolması veya çekilme) doğru cevap
 
 ## Kaza Kırım Masası (dedektif modu)
 
-Başlangıç ekranındaki **Kaza Kırım Masası** kartından açılır. Oyuncu bir kaza müfettişidir; masasında isimleri ve tarihleri karartılmış **24 gerçek kaza dosyası** vardır: Tenerife, AF447, Gimli Planörü, Hudson, BA9, Aloha 243, THY 981, JAL 123, Überlingen, Eastern 401, Helios 522, United 232, Air Transat 236, Kegworth, Lion Air 610, Comet, BA 5390, Alaska 261, American 965 (Cali), Air Ontario 1363 (Dryden), Northwest 255, Lauda Air 004, Tuninter 1153 ve Qantas 72.
+Başlangıç ekranındaki **Kaza Kırım Masası** kartından açılır. Oyuncu bir kaza müfettişidir; arşivde isimleri ve tarihleri karartılmış **48 gerçek kaza dosyası** vardır: Tenerife, AF447, Gimli Planörü, Hudson, BA9, Aloha 243, THY 981, JAL 123, Überlingen, Eastern 401, Helios 522, United 232, Air Transat 236, Kegworth, Lion Air 610, Comet, BA 5390, Alaska 261, American 965 (Cali), Air Ontario 1363 (Dryden), Northwest 255, Lauda Air 004, Tuninter 1153, Qantas 72, Air France 4590 (Concorde), Swissair 111, ValuJet 592, TWA 800, American 191, Colgan Air 3407, Asiana 214, British Airways 38, Aeroperú 603, Birgenair 301, Air Florida 90, THY 1951 (Amsterdam), Pinnacle 3701, Air New Zealand 901 (Erebus), Qantas 32, Hapag-Lloyd 3378, TACA 110, SAS 751 (Gottröra), United 173, Comair 5191, British Airtours 28M (Manchester), Air Inter 148, Partnair 394 ve Air France 358 (Toronto).
+
+### Açık Dosyalar ve Kapanan Dosyalar
+
+- Masada her zaman **8 açık dosya** durur. Bir dosya çözülünce masadan kalkar ve **Kapanan Dosyalar** bölümüne taşınır; yerine arşivden henüz çözülmemiş yeni bir dosya gelir ("YENİ" etiketiyle).
+- **Masayı yenile** düğmesi, masadaki dosyaların hepsini arşivdeki başka dosyalarla değiştirir.
+- Kapanan Dosyalar bölümünde her dosyanın gerçek adı, kapanış tarihi, en iyi puanı ve kaç kez açıldığı görünür; istenirse "Yeni şıklarla aç" ile yeniden oynanabilir.
+- Tüm dosyalar kapanınca masa boşalır; kapanan dosyalar oynanmaya devam edebilir.
 
 ### Ezberlenemez dosyalar
 
-- **Her girişte** dosyaların sırası, numaraları ve başlıkları yeniden karılır (her dosyanın 2–3 başlık varyantı var). "Masayı yeniden kar" düğmesiyle istenildiği zaman da karılabilir.
-- **Her açılışta** dosya havuzundan yeni bir örnek kurulur: görünen deliller değişir (kilit deliller hep vardır), 5–6 sebep şıkkından 3 çeldirici, 6–9 faktörden 3 gerçek ve 3 sahte, 5–6 kimlik şıkkından 3 çeldirici rastgele seçilir. Toplam havuz: 488 şık, 149 delil.
+- **Her girişte** dosyaların sırası, numaraları ve başlıkları yeniden karılır (her dosyanın 2–3 başlık varyantı var).
+- **Her açılışta** dosya havuzundan yeni bir örnek kurulur: görünen deliller değişir (kilit deliller hep vardır), 5–6 sebep şıkkından 3 çeldirici, 6–9 faktörden 3 gerçek ve 3 sahte, 5–6 kimlik şıkkından 3 çeldirici rastgele seçilir. Toplam havuz: 947 şık, 294 delil, 192 sorgu sorusu.
 - Doğru sebebin uzunluğu ipucu vermez: rastgele açılışlarda doğru şık yaklaşık %32 oranında en uzun şıktır (tamamen rastgele olsa %25 olurdu). Doğrulama betiği bunu denetler.
 
 ### Oynanış
@@ -56,13 +63,17 @@ Takılan oyuncu **kıdemli müfettişe danışabilir**: bir yanlış sebebi elem
 
 **Günün acil dosyası:** tarihe göre her gün bir dosya "ACİL" olarak işaretlenir; o gün doğru çözülürse puan 1,5 katına çıkar.
 
-Rapor yayımlanınca dosya "KAPANDI" damgasıyla açılır: **kurulun bulguları** (her sebep şıkkının ve faktörün neden doğru ya da yanlış olduğu), bölüm bölüm açılan **dört bölümlük gerçek hikâye** (toplam yaklaşık 6.400 kelime), kazaya özel İsviçre peyniri diyagramı ve **bu kazadan sonra havacılıkta neyin değiştiği**. Puanlar müfettiş rütbesini yükseltir ve 14 rozet kazanılabilir.
+Rapor yayımlanınca dosya "KAPANDI" damgasıyla açılır: **kurulun bulguları** (her sebep şıkkının ve faktörün neden doğru ya da yanlış olduğu), bölüm bölüm açılan **dört bölümlük gerçek hikâye** (toplam yaklaşık 12.400 kelime), kazaya özel İsviçre peyniri diyagramı ve **bu kazadan sonra havacılıkta neyin değiştiği**. Puanlar müfettiş rütbesini yükseltir ve 14 rozet kazanılabilir.
 
 CVR dökümleri kamuya açık kayıtlardan Türkçeye çevrilip kısaltılmıştır; "özet" olarak işaretli satırlar birebir alıntı değildir. Sorgular, gerçek kişilerin sözleri değil, belgelenmiş bulgulara dayanan canlandırmalardır. FDR grafikleri şematiktir.
 
+## İlerlemenin saklanması
+
+İlerleme (görülen sorular, istatistikler, ayarlar, açık ve kapanan dosyalar, puanlar, rozetler) `js/store.js` üzerinden üç katmanda tutulur: sayfa açık kaldıkça bellekte; tarayıcı izin veriyorsa `localStorage`'da; sayfa claude.ai üzerinde bir artifact olarak açıldığında ise oyuncunun kendi özel veritabanı kaydında. Böylece sayfa yeniden açıldığında, tarayıcı deposu kapalı olsa bile kaldığınız yerden devam edersiniz. Başlangıç ekranının altındaki küçük not, ilerlemenin nerede saklandığını gösterir.
+
 ## Tekrarsız sorular
 
-Görülen sorular tarayıcının yerel deposunda (`localStorage`) tutulur ve havuz bitene kadar aynı soru tekrar gelmez. Aynı oyunda aynı konudan iki soru (örneğin Tenerife hakkında iki soru) çıkmaz. Havuz tükenince otomatik olarak sıfırlanır; başlangıç ekranından elle de sıfırlanabilir. Mevcut havuzla yaklaşık 12 tam oyun tekrarsız oynanabilir.
+Görülen sorular saklanır ve havuz bitene kadar aynı soru tekrar gelmez. Aynı oyunda aynı konudan iki soru (örneğin Tenerife hakkında iki soru) çıkmaz. Havuz tükenince otomatik olarak sıfırlanır; başlangıç ekranından elle de sıfırlanabilir. Mevcut havuzla yaklaşık 22 tam oyun tekrarsız oynanabilir.
 
 ## Proje yapısı
 
@@ -72,13 +83,15 @@ css/style.css              Cam kokpit temalı arayüz
 js/questions-kazalar.js    Kazalar ve nedenleri
 js/questions-tarih.js      Öncüler, Türk havacılığı, askeri tarih
 js/questions-teknoloji.js  Uçak tipleri, teknoloji, operasyon ve kurallar
+js/questions-ek-1.js … -3.js  Ek sorular (kazalar; tarih ve askeri; tipler, teknoloji ve operasyon)
+js/store.js                İlerleme deposu (bellek, localStorage, artifact veritabanı)
 js/visuals.js              Zaman çizelgesi, grafik ve uçak silueti çizimi
 js/diagrams-a.js / -b.js   Açıklama diyagramları
 js/phone.js                Telefon jokeri kişileri ve cevap modeli
 js/game.js                 Oyun akışı, jokerler, süre, sonuç ekranı
-js/cases-1.js … -6.js      Kaza Kırım Masası dosyaları (açılış, deliller, sorgu, şık havuzları, hikâye)
+js/cases-1.js … -12.js     Kaza Kırım Masası dosyaları (açılış, deliller, sorgu, şık havuzları, hikâye)
 js/cases-ext.js            İlk 16 dosya için ek başlıklar, deliller, sorgular ve şıklar
-js/investigation.js        Kaza Kırım Masası: deliller, rapor, puan, rütbe, rozet
+js/investigation.js        Kaza Kırım Masası: açık/kapanan dosyalar, deliller, rapor, puan, rütbe, rozet
 css/investigation.css      Kaza Kırım Masası görünümü
 tests/validate.js          Soru havuzu ve görseller için doğrulama
 ```
