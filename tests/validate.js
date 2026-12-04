@@ -4,7 +4,7 @@
 const path = require('path');
 global.window = {};
 const js = f => require(path.join(__dirname, '..', 'js', f));
-['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js', 'cases-1.js', 'cases-2.js', 'cases-3.js', 'cases-4.js', 'cases-5.js', 'cases-6.js', 'cases-ext.js'].forEach(js);
+['questions-kazalar.js', 'questions-tarih.js', 'questions-teknoloji.js', 'questions-ek-1.js', 'questions-ek-2.js', 'questions-ek-3.js', 'visuals.js', 'diagrams-a.js', 'diagrams-b.js', 'phone.js', 'cases-1.js', 'cases-2.js', 'cases-3.js', 'cases-4.js', 'cases-5.js', 'cases-6.js', 'cases-7.js', 'cases-8.js', 'cases-9.js', 'cases-10.js', 'cases-11.js', 'cases-12.js', 'cases-ext.js'].forEach(js);
 
 const Q = window.KK_QUESTIONS, V = window.KKVisuals, PH = window.KKPhone, CASES = window.KK_CASES;
 const CATS = ['kaza', 'oncu', 'tip', 'tek', 'ops', 'tr', 'askeri'];

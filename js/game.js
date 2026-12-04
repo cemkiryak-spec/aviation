@@ -16,10 +16,8 @@
   const CAT = { kaza: 'Kazalar & Nedenleri', oncu: 'Öncüler & İlkler', tip: 'Uçak Tipleri', tek: 'Teknoloji', ops: 'Uçuş Operasyonu', tr: 'Türk Havacılık Tarihi', askeri: 'Askeri Havacılık' };
   const LVL = { 1: 'Kolay', 2: 'Orta', 3: 'Zor' };
 
-  const store = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama kapalı olabilir */ } }
-  };
+  // Kalıcı kayıt: bellek + localStorage + (claude.ai içinde) hesaba bağlı veritabanı. Bkz. store.js
+  const store = window.KKStore;
   const tl = n => n.toLocaleString('tr-TR') + ' ₺';
   const esc = s => V.esc(s);
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -128,7 +126,16 @@
     if (nm && !$('#player-name').value) $('#player-name').value = nm;
     const settings = store.get('kk_settings', null);
     if (settings) { $('#opt-timer').checked = !!settings.timer; $('#opt-confirm').checked = settings.confirm !== false; }
+    renderSync();
   }
+  function renderSync() {
+    const el = $('#sync-note');
+    if (el) { el.textContent = store.note(); el.dataset.status = store.status; }
+  }
+  // Uzak kayıt geldiğinde başlangıç ekranını tazele (oyun sırasında dokunma).
+  store.on(ev => {
+    if (!$('#screen-start').hidden) { if (ev.changed) renderStart(); else renderSync(); }
+  });
 
   function confirmResetPool() {
     openModal(`<h2 id="modal-title">Soru havuzu sıfırlansın mı?</h2>

@@ -28,11 +28,17 @@
     c._merged = true;
   });
 
-  const store = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama kapalı olabilir */ } }
+  // Kalıcı kayıt: bellek + localStorage + (claude.ai içinde) hesaba bağlı veritabanı. Bkz. store.js
+  const store = window.KKStore;
+  const DESK = 8;
+  const load = () => {
+    const d = store.get(KEY, null) || {};
+    const st = { best: d.best || {}, badges: d.badges || [], intro: !!d.intro, daily: d.daily || null,
+      closed: d.closed || {}, desk: Array.isArray(d.desk) ? d.desk : [], fresh: Array.isArray(d.fresh) ? d.fresh : [] };
+    // Eski kayıtlar: puanı olan her dosya kapanmış sayılır.
+    Object.keys(st.best).forEach(id => { if (!st.closed[id]) st.closed[id] = { d: '', ok: null, n: 1 }; });
+    return st;
   };
-  const load = () => { const d = store.get(KEY, null) || {}; return { best: d.best || {}, badges: d.badges || [], intro: !!d.intro, daily: d.daily || null }; };
   const save = st => store.set(KEY, st);
   const total = st => Object.keys(st.best).reduce((a, k) => a + st.best[k], 0);
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -179,21 +185,50 @@
   }
   const caseById = id => CASES.find(c => c.id === id);
 
+  /* ---------- Masa düzeni: açık dosyalar masada, kapananlar ayrı bölümde ---------- */
+  // Masada her zaman en fazla DESK açık dosya durur. Bir dosya kapanınca Kapanan Dosyalar'a taşınır
+  // ve yerine arşivden (henüz kapanmamış dosyalardan) rastgele biri gelir.
+  function syncDesk(st) {
+    const valid = new Set(CASES.map(c => c.id));
+    const desk = (st.desk || []).filter((id, i, a) => valid.has(id) && !st.closed[id] && a.indexOf(id) === i);
+    const pool = shuffle(CASES.map(c => c.id).filter(id => !st.closed[id] && !desk.includes(id)));
+    const added = [];
+    while (desk.length < DESK && pool.length) { const id = pool.pop(); desk.push(id); added.push(id); }
+    st.desk = desk;
+    st.fresh = (st.fresh || []).filter(id => desk.includes(id));
+    return added;
+  }
+  // Görünüm sırası her girişte değişir; yeni gelen dosyalar başa alınır.
+  function deskOrder(st) {
+    const fr = id => (st.fresh.includes(id) ? 1 : 0), at = id => SES.order.indexOf(id);
+    return st.desk.slice().sort((a, b) => fr(b) - fr(a) || at(a) - at(b));
+  }
+  const closedIds = st => Object.keys(st.closed).filter(id => caseById(id));
+  const fmtDay = d => { if (!d) return ''; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  let TAB = 'open';
+
   /* ---------- Dosya masası ---------- */
   function renderHub() {
     clearJobs();
     C = null;
     if (!SES) newSession();
-    const st = load(), pts = total(st), r = rankOf(pts), solved = Object.keys(st.best).length;
+    const st = load();
+    const before = JSON.stringify([st.desk, st.fresh]);
+    syncDesk(st);
+    if (JSON.stringify([st.desk, st.fresh]) !== before) save(st);
+    const pts = total(st), r = rankOf(pts), closed = closedIds(st), solved = closed.length;
+    const desk = deskOrder(st), archive = Math.max(0, CASES.length - solved - desk.length);
     const pct = r.next ? Math.round((pts - r.min) / (r.next[0] - r.min) * 100) : 100;
     const daily = caseById(SES.daily), dailyDone = st.daily === todayKey();
+    const byDate = closed.slice().sort((a, b) => (st.closed[b].d || '').localeCompare(st.closed[a].d || '') || caseById(a).reveal.name.localeCompare(caseById(b).reveal.name, 'tr'));
+    if (!desk.length && TAB === 'open' && solved) TAB = 'closed';
     root().innerHTML = `
       <div class="inv-hub">
         <header class="inv-head">
           <div>
             <p class="eyebrow">KAZA KIRIM MASASI</p>
             <h1 class="inv-title">Gizli Dosyalar</h1>
-            <p class="inv-lede">Masanda ${CASES.length} gerçek kaza dosyası var. Dosyalar her girişte yeniden karılır; başlıklar, görünen deliller ve şıklar her açılışta değişir. Ezberle değil, delille çöz.</p>
+            <p class="inv-lede">Arşivde ${CASES.length} gerçek kaza dosyası var; masanda her an ${DESK} tanesi açık durur. Kapattığın her dosya <b>Kapanan Dosyalar</b> bölümüne kaldırılır ve yerine arşivden yenisi gelir. Başlıklar, görünen deliller ve şıklar her açılışta değişir: ezberle değil, delille çöz.</p>
           </div>
           <aside class="id-card" aria-label="Müfettiş kimliği">
             <span class="id-kicker">MÜFETTİŞ KİMLİĞİ</span>
@@ -219,44 +254,113 @@
           <li><b><span class="n">2</span> · Sebebi savun</b><span>Asıl sebep +${P.cause}, doğru dayanak delil +${P.cite}. Altı faktörden gerçek üçünü seç: doğru +${P.factor}, yanlış −${P.factorBad}.</span></li>
           <li><b><span class="n">3</span> · Zinciri kur, kazayı tanı</b><span>Doğru yerdeki her olay +${P.chain}, kimlik +${P.ident}. Her dosyaya rastgele bir koşul gelir: kısıtlı bütçe, basın baskısı, kayıp evrak…</span></li>
         </ol>
-        <div class="folders">${SES.order.map(id => folderHtml(caseById(id), st)).join('')}</div>
-        <div class="hub-actions">
-          <button type="button" class="btn btn-ghost random-btn" id="inv-random">${solved < CASES.length ? 'Rastgele gizli dosya aç' : 'Rastgele bir dosyayı yeniden aç'}</button>
-          <button type="button" class="btn btn-ghost" id="inv-shuffle">Masayı yeniden kar</button>
+        <div class="hub-tabs" role="tablist" aria-label="Dosya bölümleri">
+          <button type="button" role="tab" class="hub-tab" id="tab-open" data-tab="open" aria-controls="panel-open" aria-selected="${TAB === 'open'}">Açık Dosyalar <span class="tab-count">${desk.length}</span></button>
+          <button type="button" role="tab" class="hub-tab" id="tab-closed" data-tab="closed" aria-controls="panel-closed" aria-selected="${TAB === 'closed'}">Kapanan Dosyalar <span class="tab-count">${solved}</span></button>
         </div>
+        <section class="hub-panel" id="panel-open" role="tabpanel" aria-labelledby="tab-open" ${TAB === 'open' ? '' : 'hidden'}>
+          ${desk.length ? `
+          <p class="panel-note">Masanda <b>${desk.length}</b> açık dosya var${archive ? `; arşivde <b>${archive}</b> dosya daha sırasını bekliyor` : '; arşivde bekleyen dosya kalmadı'}. Bir raporu yayımladığında dosya buradan kalkar ve yerine yenisi gelir.</p>
+          <div class="folders">${desk.map(id => folderHtml(caseById(id), st)).join('')}</div>
+          <div class="hub-actions">
+            <button type="button" class="btn btn-ghost random-btn" id="inv-random">Rastgele açık dosya</button>
+            <button type="button" class="btn btn-ghost" id="inv-shuffle">Masayı yenile: başka dosyalar getir</button>
+          </div>` : `
+          <div class="desk-empty">
+            <span class="stamp ok">ARŞİV TAMAM</span>
+            <p>Masada açık dosya kalmadı: ${CASES.length} dosyanın hepsini kapattın. Kapanan Dosyalar'dan istediğini yeni şıklarla yeniden açıp rekorunu geliştirebilirsin.</p>
+            <button type="button" class="btn btn-primary" id="inv-goclosed">Kapanan Dosyalar'a git</button>
+          </div>`}
+        </section>
+        <section class="hub-panel" id="panel-closed" role="tabpanel" aria-labelledby="tab-closed" ${TAB === 'closed' ? '' : 'hidden'}>
+          ${solved ? `
+          <p class="panel-note">Kapattığın <b>${solved}</b> dosya burada, son kapanandan başlayarak. Herhangi birini yeni şıklarla yeniden açabilirsin; daha yüksek puan alırsan rekorun güncellenir.</p>
+          <div class="closed-list">${byDate.map(id => closedHtml(caseById(id), st)).join('')}</div>` : `
+          <p class="panel-note">Henüz kapanan dosya yok. Bir dosyanın raporunu yayımladığında dosya bu bölüme taşınır ve gerçek adıyla burada durur.</p>`}
+        </section>
         <section class="badges">
           <h3>Rozetler · ${st.badges.length}/${Object.keys(BADGES).length}</h3>
           <div class="badge-list">${Object.keys(BADGES).map(k => `<div class="badge ${st.badges.includes(k) ? 'earned' : ''}"><span class="badge-ico">${BADGES[k][2]}</span><span><b>${esc(BADGES[k][0])}</b><small>${esc(BADGES[k][1])}</small></span></div>`).join('')}</div>
         </section>
+        <p class="sync-note" id="inv-sync" data-status="${store.status}">${esc(store.note())}</p>
       </div>`;
     $$('.folder').forEach(b => b.addEventListener('click', () => { Snd.flip(); openCase(b.dataset.id); }));
+    $$('.ci-open').forEach(b => b.addEventListener('click', () => { Snd.flip(); openCase(b.dataset.id); }));
     $('#inv-daily').addEventListener('click', () => { Snd.flip(); openCase(SES.daily); });
-    $('#inv-random').addEventListener('click', () => {
-      const open = CASES.filter(c => st.best[c.id] == null);
-      openCase(pick(open.length ? open : CASES).id);
+    const setTab = t => {
+      TAB = t;
+      $$('.hub-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+      $('#panel-open').hidden = t !== 'open';
+      $('#panel-closed').hidden = t !== 'closed';
+      Snd.flip();
+    };
+    $$('.hub-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $$('.hub-tab').forEach(b => b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const t = TAB === 'open' ? 'closed' : 'open';
+      setTab(t);
+      $('#tab-' + t).focus();
+    }));
+    const go = $('#inv-goclosed');
+    if (go) go.addEventListener('click', () => setTab('closed'));
+    const rnd = $('#inv-random');
+    if (rnd) rnd.addEventListener('click', () => openCase(pick(desk)));
+    const shf = $('#inv-shuffle');
+    if (shf) shf.addEventListener('click', () => {
+      const s = load();
+      const old = s.desk.slice();
+      s.desk = [];
+      s.fresh = [];
+      syncDesk(s);
+      // Mümkünse masadakilerin tamamen yenilenmesini sağla
+      if (archive >= DESK) {
+        const pool = shuffle(CASES.map(c => c.id).filter(id => !s.closed[id] && !old.includes(id)));
+        s.desk = pool.slice(0, DESK);
+      }
+      save(s);
+      newSession();
+      Snd.draw();
+      renderHub();
     });
-    $('#inv-shuffle').addEventListener('click', () => { newSession(); Snd.draw(); renderHub(); });
-    const left = CASES.length - solved;
     const memo = st.intro
-      ? `KİME: ${player()}\nDURUM: ${left ? `${left} dosya hâlâ açık.` : 'Tüm dosyalar kapandı.'} Dosyaları yeniden karıştırdım; başlıklar ve şıklar değişti. ${left ? 'Kolay gelsin.' : 'Rekorlarınızı geliştirmek için dosyaları yeniden açabilirsiniz.'}\n— Kurul Başkanı`
-      : `KİME: ${player()}\nKONU: Gizli kaza dosyaları\n\nMasanıza ${CASES.length} dosya bıraktım ve her girişinizde yeniden karıştıracağım. Uyarayım: bu dosyalarda kolay cevap yok. Her şıkta bir gerçek payı var; asıl sebebi katkı faktörlerinden ayırmanız, sonucunuzu da bir delile dayandırmanız gerekecek. Tanıklar sorguya hazır, ama sabırları sınırlı. Dosyayı kapattığınızda, o gün gerçekte ne olduğunu baştan sona anlatacağım.\n— Kurul Başkanı`;
+      ? `KİME: ${player()}\nDURUM: Masada ${desk.length} açık dosya${archive ? `, arşivde ${archive} dosya daha` : ''}; ${solved} dosya kapandı. Başlıkları ve sırayı yeniden karıştırdım. ${desk.length ? 'Kolay gelsin.' : 'Rekorlarınızı geliştirmek için kapanan dosyaları yeniden açabilirsiniz.'}\n— Kurul Başkanı`
+      : `KİME: ${player()}\nKONU: Gizli kaza dosyaları\n\nMasanıza ${DESK} dosya bıraktım; arşivde ${CASES.length - DESK} dosya daha var. Bir dosyayı kapattığınızda onu Kapanan Dosyalar bölümüne kaldıracağım ve yerine arşivden yenisini getireceğim. Uyarayım: bu dosyalarda kolay cevap yok. Her şıkta bir gerçek payı var; asıl sebebi katkı faktörlerinden ayırmanız, sonucunuzu da bir delile dayandırmanız gerekecek. Dosyayı kapattığınızda, o gün gerçekte ne olduğunu baştan sona anlatacağım.\n— Kurul Başkanı`;
     typeText($('#memo-text'), memo, st.intro ? 0 : 14);
     if (!st.intro) { st.intro = true; save(st); }
     $('.memo').addEventListener('click', e => { e.currentTarget.dataset.fast = '1'; });
   }
 
   function folderHtml(cs, st) {
-    const best = st.best[cs.id], daily = SES.daily === cs.id;
-    return `<button type="button" class="folder ${best != null ? 'solved' : ''} ${daily ? 'is-daily' : ''}" data-id="${cs.id}">
+    const daily = SES.daily === cs.id, fresh = st.fresh.includes(cs.id);
+    return `<button type="button" class="folder ${daily ? 'is-daily' : ''} ${fresh ? 'is-new' : ''}" data-id="${cs.id}">
       <span class="folder-tab">DOSYA ${SES.no[cs.id]}${daily ? ' · ACİL' : ''}</span>
+      ${fresh ? '<span class="folder-new">YENİ</span>' : ''}
       <span class="folder-body">
         <span class="folder-era">${esc(cs.era)} · ${esc(cs.phase)}</span>
         <span class="folder-title">${esc(SES.title[cs.id])}</span>
-        ${best != null
-          ? `<span class="folder-real">${esc(cs.reveal.name)}</span><span class="folder-score">En iyi: ${best} puan</span><span class="stamp small ok">KAPANDI</span>`
-          : `<span class="folder-meta">${esc(cs.aircraft)}</span><span class="stamp small">GİZLİ</span>`}
+        <span class="folder-meta">${esc(cs.aircraft)}</span><span class="stamp small">GİZLİ</span>
       </span>
     </button>`;
+  }
+
+  function closedHtml(cs, st) {
+    const c = st.closed[cs.id] || {}, best = st.best[cs.id];
+    const stamp = c.ok === false ? '<span class="stamp small">KAPANDI</span>' : '<span class="stamp small ok">ÇÖZÜLDÜ</span>';
+    const when = [fmtDay(c.d) && `Kapanış: ${fmtDay(c.d)}`, (c.n || 1) > 1 && `${c.n} kez açıldı`].filter(Boolean).join(' · ');
+    return `<article class="closed-item ${cs.outcome}">
+      <div class="ci-main">
+        <span class="ci-era">${esc(cs.era)} · ${esc(cs.phase)}</span>
+        <b class="ci-name">${esc(cs.reveal.name)}</b>
+        <span class="ci-when">${esc(cs.reveal.when)}</span>
+        ${c.ok === false ? '<span class="ci-warn">Asıl sebep bulunamamıştı: yeniden açıp dene.</span>' : ''}
+      </div>
+      <div class="ci-side">
+        ${stamp}
+        <span class="ci-score">${best != null ? `En iyi <b>${best}</b> puan` : ''}</span>
+        ${when ? `<span class="ci-date">${esc(when)}</span>` : ''}
+        <button type="button" class="btn btn-ghost btn-sm ci-open" data-id="${cs.id}">Yeni şıklarla aç</button>
+      </div>
+    </article>`;
   }
 
   /* ---------- Tek dosya ---------- */
@@ -301,6 +405,8 @@
     if (!SES) newSession();
     const cs = caseById(id);
     if (!cs) { renderHub(); return; }
+    const st0 = load();
+    if (st0.fresh.includes(id)) { st0.fresh = st0.fresh.filter(x => x !== id); save(st0); }
     C = buildInstance(cs, forceMod);
     root().innerHTML = `
       <div class="case">
@@ -635,6 +741,11 @@
     const prev = st.best[cs.id], newBest = prev == null || score > prev;
     if (newBest) st.best[cs.id] = score;
     if (dailyOk) st.daily = todayKey();
+    // Dosyayı Kapanan Dosyalar'a taşı ve masaya arşivden yenisini getir.
+    const wasClosed = !!st.closed[cs.id], pc = st.closed[cs.id] || {};
+    st.closed[cs.id] = { d: todayKey(), ok: !!(pc.ok || causeOk), n: (pc.n || 0) + 1 };
+    const arrived = syncDesk(st);
+    st.fresh = Array.from(new Set(st.fresh.concat(arrived)));
     const earned = [];
     const give = k => { if (!st.badges.includes(k)) { st.badges.push(k); earned.push(k); } };
     if (citeOk && C.opened.length + (C.qOpened ? 1 : 0) <= 3) give('kartal');
@@ -649,7 +760,7 @@
     if (dailyOk) give('acil');
     if (citeOk && fGood === 3 && hits === n && identOk && C.hints === 0) give('kusursuz');
     if (cs.outcome === 'survived' && causeOk) give('mutlu');
-    const solved = Object.keys(st.best).length;
+    const solved = closedIds(st).length;
     if (solved >= 5) give('seri');
     if (solved >= CASES.length) give('arsiv');
     save(st);
@@ -664,7 +775,7 @@
     Snd.stamp();
     if (causeOk) Snd.good();
     if (rankAfter !== rankBefore) Snd.promo();
-    renderReport({ cs, parts, score, causeOk, citeOk, fGood, fBad, hits, n, identOk, newBest, prev, earned, rankAfter, promoted: rankAfter !== rankBefore, modOk, dailyOk });
+    renderReport({ cs, parts, score, causeOk, citeOk, fGood, fBad, hits, n, identOk, newBest, prev, earned, rankAfter, promoted: rankAfter !== rankBefore, modOk, dailyOk, wasClosed, arrived: arrived[0] || null });
   }
 
   function lockVerdict() {
@@ -683,11 +794,10 @@
     const cs = R.cs, rv = cs.reveal;
     const cell = (lbl, val, sub, ok) => `<div class="score-cell"><span>${lbl}</span><b>${val}</b>${sub ? `<em class="${ok == null ? '' : ok ? 'ok' : 'no'}">${sub}</em>` : ''}</div>`;
     const identSub = C.ident === -1 || C.ident == null ? 'tahmin yok' : R.identOk ? 'doğru tahmin' : 'yanlış tahmin';
-    const nextCase = (() => {
-      const st = load(), i = SES.order.indexOf(cs.id);
-      for (let k = 1; k <= SES.order.length; k++) { const id = SES.order[(i + k) % SES.order.length]; if (st.best[id] == null) return caseById(id); }
-      return caseById(SES.order[(i + 1) % SES.order.length]);
-    })();
+    const nextCase = (() => { const d = deskOrder(load()); return d.length ? caseById(d[0]) : null; })();
+    const deskNote = R.wasClosed
+      ? 'Kapanan Dosyalar\'daki kaydın güncellendi.'
+      : `Bu dosya masandan kalktı ve <b>Kapanan Dosyalar</b> bölümüne taşındı. ${R.arrived ? `Arşivden masana yeni bir dosya geldi: <b>DOSYA ${SES.no[R.arrived]} · ${esc(SES.title[R.arrived])}</b>.` : 'Arşivde bekleyen yeni dosya kalmadı.'}`;
     const keyNames = cs.key.map(k => cs.clues[k].t).join(' · ');
     const mark = ok => `<span class="mk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span>`;
     const modSub = !C.mod.bonus ? 'bonus yok' : R.modOk ? 'kazanıldı' : (C.mod.id === 'basin' && C.timeUp ? 'süre doldu' : 'sebep yanlış');
@@ -749,8 +859,9 @@
           </div>
           <div class="lesson"><b>Bu kazadan sonra ne değişti?</b><p>${esc(rv.lesson)}</p></div>
         </div>
+        <p class="desk-note">${deskNote}</p>
         <div class="report-actions">
-          <button type="button" class="btn btn-primary" id="rep-next">Sonraki dosya: ${esc(SES.title[nextCase.id])}</button>
+          ${nextCase ? `<button type="button" class="btn btn-primary" id="rep-next">Sonraki dosya: ${esc(SES.title[nextCase.id])}</button>` : ''}
           <button type="button" class="btn btn-ghost" id="rep-hub">Dosyalara dön</button>
           <button type="button" class="btn btn-ghost" id="rep-again">Bu dosyayı yeni şıklarla aç</button>
         </div>
@@ -770,8 +881,8 @@
     showNext(true);
     nextBtn.addEventListener('click', () => { showNext(); const last = pages.lastElementChild; if (last) last.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); });
     $('#story-all').addEventListener('click', () => { while (shown < chs.length) showNext(true); });
-    $('#rep-next').addEventListener('click', () => openCase(nextCase.id));
-    $('#rep-hub').addEventListener('click', renderHub);
+    if (nextCase) $('#rep-next').addEventListener('click', () => openCase(nextCase.id));
+    $('#rep-hub').addEventListener('click', () => { if (!R.wasClosed) TAB = 'open'; renderHub(); });
     $('#rep-again').addEventListener('click', () => openCase(cs.id));
     later(() => $('#inv-report .report').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }), 60);
   }
@@ -779,10 +890,18 @@
   /* ---------- Giriş ---------- */
   function enter() {
     newSession();
+    TAB = 'open';
     if (window.KKGame && window.KKGame.show) window.KKGame.show('#screen-inv');
     renderHub();
   }
   const btn = $('#btn-inv');
   if (btn) btn.addEventListener('click', enter);
+  // Kayıtlı ilerleme hesaptan gelince masayı tazele (açık bir dosyanın ortasında dokunma).
+  store.on(ev => {
+    const onHub = !$('#screen-inv').hidden && C === null && root().querySelector('.inv-hub');
+    if (!onHub) return;
+    if (ev.changed) renderHub();
+    else { const n = $('#inv-sync'); if (n) { n.textContent = store.note(); n.dataset.status = store.status; } }
+  });
   window.KKInv = { enter, openCase, renderHub, cases: CASES, get state() { return C; }, get session() { return SES; }, mods: MODS, build: buildInstance };
 })();

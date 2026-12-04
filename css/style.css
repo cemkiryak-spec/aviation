@@ -130,6 +130,11 @@ main { max-width: 1200px; margin: 0 auto; }
 .switch input { width: 18px; height: 18px; accent-color: var(--orange); }
 .switch em { color: var(--muted); font-style: normal; font-size: .9rem; }
 .pool-note { margin: 0; color: var(--muted); font-size: .88rem; }
+.sync-note { margin: 12px 0 0; padding-left: 18px; position: relative; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.sync-note::before { content: ""; position: absolute; left: 2px; top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync-note[data-status="cloud"]::before { background: var(--green, #3ad29f); box-shadow: 0 0 6px var(--green, #3ad29f); }
+.sync-note[data-status="connecting"]::before { background: var(--amber, #ffb020); }
+.sync-note:empty { display: none; }
 .rules { padding: 22px; }
 .rules h2, .rules h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .1em; margin: 0 0 10px; }
 .rules h2 { font-size: 1.3rem; }

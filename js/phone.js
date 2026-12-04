@@ -170,8 +170,10 @@
   const CAT_LABEL = { kaza: 'kazalar', oncu: 'havacılık öncüleri', tip: 'uçak tipleri', tek: 'teknoloji', ops: 'uçuş operasyonu', tr: 'Türk havacılık tarihi', askeri: 'askeri havacılık' };
   const RECENT_KEY = 'kk_phone_recent';
 
-  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama yok */ } }
-  function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  // Kalıcı kayıt store.js üzerinden (yoksa yalnızca localStorage).
+  const KS = window.KKStore;
+  function store(k, v) { if (KS) { KS.set(k, v); return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama yok */ } }
+  function load(k, d) { if (KS) return KS.get(k, d); try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 

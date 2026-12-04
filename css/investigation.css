@@ -130,6 +130,58 @@
 .badge small { font-size: .8rem; color: var(--muted); }
 .random-btn { align-self: flex-start; }
 
+/* ---------- Açık / Kapanan Dosyalar bölümleri ---------- */
+.hub-tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+.hub-tab {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 1rem;
+  background: none; border: 0; color: var(--muted); padding: 10px 16px 12px; margin-bottom: -2px;
+  border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 10px;
+}
+.hub-tab:hover { color: var(--fg); }
+.hub-tab[aria-selected="true"] { color: var(--amber); border-bottom-color: var(--amber); }
+.tab-count {
+  font-family: var(--font-num); letter-spacing: 0; font-size: .85rem; min-width: 26px; padding: 1px 7px; border-radius: 999px;
+  background: var(--ink); border: 1px solid var(--line); color: var(--fg); text-align: center;
+}
+.hub-tab[aria-selected="true"] .tab-count { border-color: var(--amber); }
+.hub-panel { display: flex; flex-direction: column; gap: 18px; }
+.hub-panel[hidden] { display: none; }
+.panel-note { margin: 0; color: var(--muted); max-width: 80ch; }
+.panel-note b { color: var(--fg); }
+
+.folder-new {
+  position: absolute; top: -14px; right: 10px; z-index: 2; font-family: var(--font-display); font-weight: 800; letter-spacing: .16em;
+  font-size: .72rem; padding: 3px 9px; border-radius: 3px; background: var(--amber); color: #1a1406; box-shadow: 0 4px 10px var(--shadow);
+  animation: pop .5s ease both;
+}
+.folder.is-new .folder-body { box-shadow: 0 10px 22px var(--shadow), 0 0 0 2px var(--amber); }
+
+.closed-list { display: grid; gap: 10px; }
+.closed-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center;
+  background: var(--paper); color: var(--paper-ink); border-radius: 3px; padding: 14px 18px; position: relative;
+  border-left: 6px solid var(--stamp-ok); box-shadow: 0 6px 16px var(--shadow);
+  animation: slidein .35s ease both;
+}
+.closed-item.fatal { border-left-color: var(--paper-ink); }
+.ci-main { display: grid; gap: 2px; min-width: 0; }
+.ci-era { font-family: var(--font-display); letter-spacing: .14em; text-transform: uppercase; font-size: .74rem; color: var(--paper-muted); }
+.ci-name { font-family: var(--font-type); font-size: 1.12rem; line-height: 1.25; }
+.ci-when { font-size: .88rem; color: var(--paper-muted); }
+.ci-warn { font-size: .85rem; color: var(--stamp); font-weight: 600; }
+.ci-side { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; gap: 4px 14px; text-align: right; }
+.ci-side .stamp { grid-row: span 2; transform: rotate(-8deg); }
+.ci-score { font-size: .9rem; }
+.ci-score b { font-family: var(--font-num); font-size: 1.1rem; }
+.ci-date { font-size: .8rem; color: var(--paper-muted); grid-column: 2; }
+.ci-open { grid-column: 1 / -1; color: var(--paper-ink); border-color: var(--paper-ink); }
+.ci-open:hover { color: var(--stamp); border-color: var(--stamp); }
+
+.desk-empty { display: grid; justify-items: start; gap: 12px; padding: 22px; border: 1px dashed var(--line); border-radius: 8px; }
+.desk-empty p { margin: 0; max-width: 70ch; }
+.desk-empty .stamp { font-size: 1.6rem; }
+.desk-note { margin: 0; padding: 10px 14px; border: 1px dashed var(--paper-line); background: var(--paper-2); font-size: .95rem; }
+
 /* ---------- Dosya görünümü ---------- */
 .case-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .case-code { font-family: var(--font-type); font-weight: 700; letter-spacing: .06em; color: var(--muted); }
@@ -283,6 +335,10 @@
   .opts { grid-template-columns: minmax(0, 1fr); }
   .tx-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .budget { margin-left: 0; }
+  .closed-item { grid-template-columns: minmax(0, 1fr); }
+  .ci-side { justify-items: start; text-align: left; grid-template-columns: auto minmax(0, 1fr); }
+  .ci-side .stamp { justify-self: start; }
+  .hub-tab { padding: 8px 10px 10px; font-size: .9rem; }
 }
 
 /* ---------- Anlatıcı ve hikâye (kitap sayfası) ---------- */
